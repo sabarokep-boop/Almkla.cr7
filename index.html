@@ -364,6 +364,45 @@ html.warm .rv{opacity:1!important;transform:none!important;transition:none!impor
 .dlpill .b i{display:block;height:100%;width:0;background:#f5a623;border-radius:4px;transition:width .25s}
 .dlpill.ok{background:#1f8a4c}.dlpill.ok .b i{background:#fff}
 .dlpill.err{background:#b42339}
+
+/* ===== انقسام المربع: الكتب | التلاخيص + حركات الماوس ===== */
+.split{display:grid;grid-template-columns:1fr 0fr;gap:0;transition:grid-template-columns .75s cubic-bezier(.77,0,.18,1),gap .75s cubic-bezier(.77,0,.18,1);position:relative}
+.split.two{grid-template-columns:1fr 1fr;gap:16px}
+.split .pane{min-width:0;position:relative}
+.split .sumbox{overflow:hidden;opacity:0;transform:scale(.7) rotateY(70deg);transform-origin:right center;border-radius:14px;border:2px dashed var(--brand2);background:var(--soft);padding:0;transition:opacity .5s .25s,transform .8s cubic-bezier(.2,1.2,.3,1) .1s,padding .5s;position:relative;visibility:hidden}
+.split.two .sumbox{opacity:1;transform:none;padding:16px;visibility:visible}
+.split.two::before{content:"";position:absolute;top:0;bottom:0;left:50%;width:2px;margin-left:-1px;background:linear-gradient(var(--brand2),transparent);transform:scaleY(0);transform-origin:top;animation:crack .7s .05s ease-out forwards;opacity:.0;pointer-events:none}
+@keyframes crack{0%{transform:scaleY(0);opacity:1}70%{transform:scaleY(1);opacity:1}100%{transform:scaleY(1);opacity:0}}
+.split.solo{grid-template-columns:1fr 0fr;gap:0}
+.split.solo .sumbox{display:none}
+.sumbox h3{margin:0 0 4px;color:var(--brand);display:flex;align-items:center;gap:8px}
+.sumbox h3 i{font-style:normal;display:inline-block;animation:wob 2.4s ease-in-out infinite}
+@keyframes wob{0%,100%{transform:rotate(-8deg)}50%{transform:rotate(10deg) scale(1.15)}}
+.sumbox .hint{margin:0 0 12px;color:var(--mute);font-size:13px}
+.sumbox .books{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}
+.sumbox .book a{background:var(--brand2);color:#14213d}
+.sumbox .empty{border-color:var(--brand2)}
+.split.two .main .books{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+.split.two .sumbox .book{animation:pop .5s backwards}
+.split.two .sumbox .book:nth-child(2){animation-delay:.08s}.split.two .sumbox .book:nth-child(3){animation-delay:.16s}
+@media (max-width:700px){
+ .split{grid-template-columns:1fr;grid-template-rows:auto 0fr}
+ .split.two{grid-template-columns:1fr;grid-template-rows:auto auto;gap:14px}
+ .split .sumbox{transform:scale(.8) rotateX(-70deg);transform-origin:top center}
+ .split.two::before{display:none}
+ .split.solo{grid-template-rows:auto 0fr}
+}
+/* تأثيرات الماوس */
+.fx{--mx:50%;--my:50%}
+.fx::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .25s;background:radial-gradient(180px circle at var(--mx) var(--my),rgba(255,159,28,.28),transparent 70%)}
+.fx:hover::after{opacity:1}
+#aura{position:fixed;left:0;top:0;width:260px;height:260px;margin:-130px 0 0 -130px;border-radius:50%;pointer-events:none;z-index:5;background:radial-gradient(circle,rgba(125,162,255,.22),rgba(255,159,28,.08) 45%,transparent 70%);opacity:0;transition:opacity .4s;will-change:transform}
+#aura.on{opacity:1}
+.spark{position:fixed;width:7px;height:7px;border-radius:50%;pointer-events:none;z-index:60;background:var(--brand2);animation:spark .8s ease-out forwards}
+@keyframes spark{to{transform:translate(var(--dx),var(--dy)) scale(0);opacity:0}}
+.tilting{transition:transform .12s ease-out!important}
+@media (hover:none),(pointer:coarse){#aura{display:none}}
+@media (prefers-reduced-motion:reduce){#aura,.spark{display:none}.split,.split .sumbox{transition:none}.split.two::before{display:none}}
 </style>
 </head>
 <body>
@@ -421,7 +460,7 @@ html.warm .rv{opacity:1!important;transform:none!important;transition:none!impor
     <div class="grades" id="g-sec"></div>
     <div id="tracks" style="display:none"></div>
 
-    <div class="panel"><h3 id="ptitle"></h3><div id="plist"></div></div>
+    <div class="panel" id="panel"><div class="split" id="split"><div class="pane main"><h3 id="ptitle"></h3><div id="plist"></div></div><aside class="pane sumbox" id="sumbox" aria-live="polite"></aside></div></div>
   </section>
 
   <section id="journey">
@@ -590,6 +629,11 @@ var GRADES=[
   {title:"English – Workbook",subject:"اللغة الإنجليزية (التمارين)",url:"s3-eng-workbook.pdf"}
  ]}}
 ];
+/* ===== التلاخيص =====
+   لإضافة تلخيص: ضع {title:"تلخيص الفيزياء", subject:"فيزياء", url:"ملف.pdf"} داخل القائمة المناسبة.
+   المفاتيح: "s1" للأول الثانوي، "s2|علمي" و"s2|أدبي" للثاني، "s3|علمي" و"s3|أدبي" للثالث */
+var SUMMARIES={"s1":[],"s2|علمي":[],"s2|أدبي":[],"s3|علمي":[],"s3|أدبي":[]};
+function sumLink(b){return b.url?'<a href="#" class="dlp" data-parts="'+esc(b.url)+'" data-name="'+esc(b.title+".pdf")+'" data-label="تحميل التلخيص">تحميل التلخيص</a>':'<span style="color:var(--mute);font-size:14px">سيُضاف قريبًا</span>'}
 var cur=GRADES[0].id, trk=null;
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
 function render(){
@@ -610,6 +654,15 @@ function render(){
     list=trk?g.tracks[trk]:null;
   }else{tb.style.display="none";list=g.books}
   document.getElementById("ptitle").textContent="كتب "+g.name+(g.tracks&&trk?" – "+trk:"");
+  var sp=document.getElementById("split"),sb=document.getElementById("sumbox");
+  sp.classList.remove("solo");
+  var showSum=g.stage==="sec"&&(!g.tracks||trk);
+  if(showSum){
+    var sl=SUMMARIES[g.tracks?g.id+"|"+trk:g.id]||[];
+    sb.innerHTML='<h3><i>📝</i>تلاخيص '+esc(g.name)+(g.tracks?' – '+esc(trk):'')+'</h3><p class="hint">خانة التلاخيص: ملخصات الدروس والمواد.</p>'+
+      (sl.length?'<div class="books">'+sl.map(function(b){return '<div class="book"><b>'+esc(b.title)+'</b><span>'+esc(b.subject||"")+'</span>'+sumLink(b)+'</div>'}).join("")+'</div>':'<div class="empty">📝 ستتم إضافة التلاخيص قريبًا</div>');
+  }
+  sp.classList.toggle("two",!!showSum);
   if(list===null){l.innerHTML='<div class="empty">👆 اختر المسار (علمي أو أدبي) لتظهر الكتب</div>';return}
   if(!list.length){l.innerHTML='<div class="empty">📖 ستتم إضافة هذه الكتب قريبًا</div>';return}
   l.innerHTML='<div class="books">'+list.map(function(b){
@@ -655,6 +708,7 @@ $("q").addEventListener("input",function(){
   var toks=nz(this.value).split(" ").filter(Boolean).map(function(t){t=t.length>3&&t.indexOf("ال")===0?t.slice(2):t;t=NUMW[t]||t;return t.replace(/^(اول|ثاني|ثالث|سابع|ثامن|تاسع)[يه]$/,"$1")}).filter(function(t){return STOP.indexOf(t)<0});
   if(!toks.length){render();return}
   var res=allBooks().filter(function(x){return toks.every(function(t){return x.idx.indexOf(t)>-1})}),l=$("plist");
+  $("split").classList.add("solo");$("split").classList.remove("two");
   $("ptitle").textContent="نتائج البحث"+(res.length?" ("+res.length+")":"");
   if(res.length){
     l.innerHTML='<div class="books">'+res.map(function(x){return '<div class="book"><b>'+esc(x.b.title)+'</b><span>'+esc(x.label)+'</span>'+dlLink(x.b)+'</div>'}).join("")+'</div>';
@@ -926,6 +980,46 @@ render();
 </script>
 <button class="adm-btn" id="adm-open" title="دخول المدير" aria-label="دخول المدير">🔐</button>
 <div class="adm-ov" id="adm-ov"><div class="adm-box" id="adm-box"></div></div>
+<div id="aura"></div>
+<script>
+/* ===== حركات الماوس: توهّج يتبع المؤشر + ميلان ثلاثي الأبعاد + شرارات ===== */
+(function(){
+  var fine=window.matchMedia&&matchMedia("(hover:hover) and (pointer:fine)").matches;
+  var calm=window.matchMedia&&matchMedia("(prefers-reduced-motion:reduce)").matches;
+  if(!fine||calm)return;
+  var SEL=".gbtn,.book,.card,.stat,.step,.sumbox,.main";
+  var aura=document.getElementById("aura"),ax=0,ay=0,tx=0,ty=0,raf=0;
+  function loop(){ax+=(tx-ax)*.12;ay+=(ty-ay)*.12;aura.style.transform="translate("+ax+"px,"+ay+"px)";raf=(Math.abs(tx-ax)+Math.abs(ty-ay)>.5)?requestAnimationFrame(loop):0}
+  var cur=null;
+  document.addEventListener("pointermove",function(e){
+    tx=e.clientX;ty=e.clientY;aura.classList.add("on");if(!raf)raf=requestAnimationFrame(loop);
+    var t=e.target.closest&&e.target.closest(SEL);
+    if(cur&&cur!==t){cur.style.transform="";cur.classList.remove("tilting")}
+    cur=t;
+    if(!t)return;
+    t.classList.add("fx");
+    var r=t.getBoundingClientRect(),px=(e.clientX-r.left)/r.width,py=(e.clientY-r.top)/r.height;
+    t.style.setProperty("--mx",(px*100)+"%");t.style.setProperty("--my",(py*100)+"%");
+    if(t.classList.contains("main")||t.classList.contains("sumbox"))return;
+    var big=r.width>260?.35:1;
+    t.classList.add("tilting");
+    t.style.transform="perspective(700px) rotateX("+((.5-py)*9*big)+"deg) rotateY("+((px-.5)*11*big)+"deg) translateY(-3px)";
+  },{passive:true});
+  document.addEventListener("pointerleave",function(){aura.classList.remove("on")});
+  document.addEventListener("pointerout",function(e){if(!e.relatedTarget){aura.classList.remove("on");if(cur){cur.style.transform="";cur=null}}});
+  /* شرارات عند الضغط على الصف أو المسار */
+  document.addEventListener("click",function(e){
+    var b=e.target.closest("#books .gbtn");if(!b)return;
+    var r=b.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
+    for(var i=0;i<14;i++){
+      var sp=document.createElement("i");sp.className="spark";
+      var a=Math.random()*6.283,d=40+Math.random()*60;
+      sp.style.cssText="left:"+cx+"px;top:"+cy+"px;--dx:"+Math.cos(a)*d+"px;--dy:"+Math.sin(a)*d+"px;background:"+(i%2?"#ff9f1c":"#7da2ff");
+      document.body.appendChild(sp);setTimeout(function(x){x.remove()}.bind(null,sp),850);
+    }
+  });
+})();
+</script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.1/dist/umd/supabase.min.js"></script>
 <script>
 (function(){
