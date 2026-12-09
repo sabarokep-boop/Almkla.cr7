@@ -96,12 +96,16 @@ public class NewsWorker extends Worker {
             NotificationChannel ch = new NotificationChannel(CHANNEL_ID, "المدرسة", NotificationManager.IMPORTANCE_DEFAULT);
             nm.createNotificationChannel(ch);
         }
+        android.content.Intent open = new android.content.Intent(ctx, MainActivity.class);
+        open.setFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK | android.content.Intent.FLAG_ACTIVITY_CLEAR_TOP);
+        android.app.PendingIntent pi = android.app.PendingIntent.getActivity(ctx, (int) System.currentTimeMillis(), open, android.app.PendingIntent.FLAG_UPDATE_CURRENT | android.app.PendingIntent.FLAG_IMMUTABLE);
         NotificationCompat.Builder b = new NotificationCompat.Builder(ctx, CHANNEL_ID)
                 .setSmallIcon(android.R.drawable.ic_dialog_info)
                 .setContentTitle(title)
                 .setContentText(subject + (body.isEmpty() ? "" : " — " + body))
                 .setStyle(new NotificationCompat.BigTextStyle().bigText(subject + (body.isEmpty() ? "" : "\n" + body)))
                 .setAutoCancel(true)
+                .setContentIntent(pi)
                 .setPriority(NotificationCompat.PRIORITY_DEFAULT);
         nm.notify((int) System.currentTimeMillis(), b.build());
     }
