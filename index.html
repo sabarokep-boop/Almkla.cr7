@@ -485,10 +485,8 @@ html.warm .rv{opacity:1!important;transform:none!important;transition:none!impor
     <h2>أخبار المدرسة</h2>
     <p class="sub">آخر الإعلانات والفعاليات.</p>
     <div style="margin:0 0 12px;display:flex;gap:8px;flex-wrap:wrap;align-items:center">
-      <button class="btn" type="button" id="push-toggle" style="font-size:14px;padding:8px 16px">🔔 تفعيل إشعارات الأخبار</button>
       <a class="btn" href="android/Almkla.apk" download style="font-size:14px;padding:8px 16px">📱 تحميل تطبيق الأندرويد (APK)</a>
-      <span class="sub" style="margin:0;font-size:12px">يتطلب تفعيل "تثبيت من مصادر غير معروفة" في إعدادات Android.</span>
-      <span id="push-status" class="sub" style="margin:0;font-size:13px"></span>
+      <span class="sub" style="margin:0;font-size:12px">يتطلب تفعيل "تثبيت من مصادر غير معروفة" في إعدادات Android. الإشعارات متاحة داخل التطبيق.</span>
     </div>
     <div class="grid">
     </div>
@@ -1039,7 +1037,6 @@ render();
 })();
 </script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.1/dist/umd/supabase.min.js"></script>
-<script src="js/push.js"></script>
 <script>
 (function(){
 try{
@@ -1210,31 +1207,6 @@ async function loadReviews(){
   },90000);
 })();
 loadNews(); loadExams(); loadReviews();
-
-/* ---------- push notifications toggle ---------- */
-(function(){
-  var btn=document.getElementById('push-toggle');
-  var status=document.getElementById('push-status');
-  if(!btn) return;
-  function update(){
-    if(!window.SabaPush){ status.textContent=''; return; }
-    if(!SabaPush.supported){ btn.disabled=true; status.textContent='المتصفح لا يدعم الإشعارات'; return; }
-    var st=SabaPush.status();
-    if(st==='granted'){ btn.textContent='🔕 إلغاء إشعارات الأخبار'; status.textContent='الإشعارات مفعّلة ✓'; }
-    else if(st==='blocked'){ btn.disabled=true; status.textContent='الإشعارات محظورة في إعدادات المتصفح'; }
-    else { btn.textContent='🔔 تفعيل إشعارات الأخبار'; status.textContent=''; }
-  }
-  btn.addEventListener('click', async function(){
-    if(!window.SabaPush) return;
-    var st=SabaPush.status();
-    try{
-      if(st==='granted'){ await SabaPush.unsubscribe(); }
-      else { await SabaPush.subscribe(); }
-    }catch(e){ status.textContent = (e && e.message==='permission-denied') ? 'تم رفض الإذن' : 'حدث خطأ'; }
-    update();
-  });
-  update();
-})();
 
 /* ---------- admin: login and editing ---------- */
 var ov=document.getElementById("adm-ov"), box=document.getElementById("adm-box");

@@ -22,10 +22,8 @@ import java.net.URL;
 public class NewsWorker extends Worker {
     private static final String SUPABASE_URL = "https://mmzfyatemnehbanaxagc.supabase.co";
     private static final String SUPABASE_KEY = "sb_publishable_huokCRMIs9Qa3yGu9rj1-g_FXYy0GHj";
-    private static final String CHANNEL_ID = "news_channel";
-    private static final String PREFS = "news_prefs";
-    private static final String LAST_ID = "last_news_id";
-    private static final boolean FIRST_RUN = true;
+    private static final String CHANNEL_ID = "school_channel";
+    private static final String PREFS = "app_prefs";
 
     public NewsWorker(@NonNull Context context, @NonNull WorkerParameters params) {
         super(context, params);
@@ -35,52 +33,74 @@ public class NewsWorker extends Worker {
     @Override
     public Result doWork() {
         Context ctx = getApplicationContext();
-        try {
-            URL url = new URL(SUPABASE_URL + "/rest/v1/news?select=id,title,body&order=created_at.desc&limit=1");
-            HttpURLConnection conn = (HttpURLConnection) url.openConnection();
-            conn.setRequestMethod("GET");
-            conn.setRequestProperty("apikey", SUPABASE_KEY);
-            conn.setRequestProperty("Authorization", "Bearer " + SUPABASE_KEY);
-            conn.setRequestProperty("Accept", "application/json");
-            conn.setConnectTimeout(15000);
-            conn.setReadTimeout(15000);
-            int code = conn.getResponseCode();
-            if (code != 200) return Result.retry();
-            BufferedReader br = new BufferedReader(new InputStreamReader(conn.getInputStream()));
-            StringBuilder sb = new StringBuilder();
-            String line;
-            while ((line = br.readLine()) != null) sb.append(line);
-            br.close();
-            conn.disconnect();
-            JSONArray arr = new JSONArray(sb.toString());
-            if (arr.length() == 0) return Result.success();
-            JSONObject n = arr.getJSONObject(0);
-            String id = n.optString("id");
-            String title = n.optString("title", "خبر جديد");
-            String body = n.optString("body", "");
-            SharedPreferences prefs = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
-            String last = prefs.getString(LAST_ID, null);
-            boolean first = (last == null);
-            if (!first && !id.equals(last)) {
-                showNotification(ctx, title, body);
-            }
-            prefs.edit().putString(LAST_ID, id).apply();
+        SharedPreferences prefs = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+        if (!prefs.getBoolean("notif_enabled", false)) {
             return Result.success();
-        } catch (Exception e) {
+        }
+        try {
+            // News
+            JSONArray news = fetch("/rest/v1/news?select=id,title,body&order=id.desc&limit=1");
+            if (news.length() > 0) {
+                JSONObject n = news.getJSONObject(0);
+                String id = String.valueOf(n.opt("id"));
+                String last = prefs.getString("last_news_id", null);
+                if (last != null && !id.equals(last)) {
+                    showNotification(ctx, "خبر جديد", n.optString("title", "خبر"), n.optString("body", ""));
+                }
+                prefs.edit().putString("last_news_id", id).apply();
+            }
+
+            // Exams
+            JSONArray exams = fetch("/rest/v1/exams?select=id,subject,grade,track,exam_date,date_label&order=id.desc&limit=1");
+            if (exams.length() > 0) {
+                JSONObject e = exams.getJSONObject(0);
+                String id = String.valueOf(e.opt("id"));
+                String last = prefs.getString("last_exam_id", null);
+                if (last != null && !id.equals(last)) {
+                    String subject = e.optString("subject", "اختبار");
+                    String when = e.optString("date_label", e.optString("exam_date", ""));
+                    showNotification(ctx, "تقويم اختبارات جديد", subject, when);
+                }
+                prefs.edit().putString("last_exam_id", id).apply();
+            }
+
+            return Result.success();
+        } catch (Exception ex) {
             return Result.retry();
         }
     }
 
-    private void showNotification(Context ctx, String title, String body) {
+    private JSONArray fetch(String path) throws Exception {
+        URL url = new URL(SUPABASE_URL + path);
+        HttpURLConnection conn = (HttpURLConnection) url.openConnection();
+        conn.setRequestMethod("GET");
+        conn.setRequestProperty("apikey", SUPABASE_KEY);
+        conn.setRequestProperty("Authorization", "Bearer " + SUPABASE_KEY);
+        conn.setRequestProperty("Accept", "application/json");
+        conn.setConnectTimeout(15000);
+        conn.setReadTimeout(15000);
+        int code = conn.getResponseCode();
+        if (code != 200) throw new RuntimeException("HTTP " + code);
+        BufferedReader br = new BufferedReader(new InputStreamReader(conn.getInputStream()));
+        StringBuilder sb = new StringBuilder();
+        String line;
+        while ((line = br.readLine()) != null) sb.append(line);
+        br.close();
+        conn.disconnect();
+        return new JSONArray(sb.toString());
+    }
+
+    private void showNotification(Context ctx, String title, String subject, String body) {
         NotificationManager nm = (NotificationManager) ctx.getSystemService(Context.NOTIFICATION_SERVICE);
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            NotificationChannel ch = new NotificationChannel(CHANNEL_ID, "الأخبار", NotificationManager.IMPORTANCE_DEFAULT);
+            NotificationChannel ch = new NotificationChannel(CHANNEL_ID, "المدرسة", NotificationManager.IMPORTANCE_DEFAULT);
             nm.createNotificationChannel(ch);
         }
         NotificationCompat.Builder b = new NotificationCompat.Builder(ctx, CHANNEL_ID)
                 .setSmallIcon(android.R.drawable.ic_dialog_info)
                 .setContentTitle(title)
-                .setContentText(body)
+                .setContentText(subject + (body.isEmpty() ? "" : " — " + body))
+                .setStyle(new NotificationCompat.BigTextStyle().bigText(subject + (body.isEmpty() ? "" : "\n" + body)))
                 .setAutoCancel(true)
                 .setPriority(NotificationCompat.PRIORITY_DEFAULT);
         nm.notify((int) System.currentTimeMillis(), b.build());

@@ -1,9 +1,13 @@
 package com.sabarokep.almkla;
 
 import android.Manifest;
+import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.os.Build;
 import android.os.Bundle;
+import android.view.Gravity;
+import android.widget.Button;
+import android.widget.FrameLayout;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
@@ -19,14 +23,19 @@ import java.util.concurrent.TimeUnit;
 
 public class MainActivity extends AppCompatActivity {
     private static final String SITE_URL = "https://sabarokep-boop.github.io/Almkla.cr7/";
-    private static final String SUPABASE_URL = "https://mmzfyatemnehbanaxagc.supabase.co";
-    private static final String SUPABASE_KEY = "sb_publishable_huokCRMIs9Qa3yGu9rj1-g_FXYy0GHj";
+    private static final String PREFS = "app_prefs";
+
+    private SharedPreferences prefs;
+    private Button toggleBtn;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        prefs = getSharedPreferences(PREFS, MODE_PRIVATE);
+
+        FrameLayout root = new FrameLayout(this);
+
         WebView webView = new WebView(this);
-        setContentView(webView);
         WebSettings s = webView.getSettings();
         s.setJavaScriptEnabled(true);
         s.setDomStorageEnabled(true);
@@ -34,12 +43,24 @@ public class MainActivity extends AppCompatActivity {
         s.setUseWideViewPort(true);
         webView.setWebViewClient(new WebViewClient());
         webView.loadUrl(SITE_URL);
+        root.addView(webView, new FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
 
-        // Schedule periodic news check (every 15 minutes minimum)
+        toggleBtn = new Button(this);
+        toggleBtn.setText(label());
+        toggleBtn.setOnClickListener(v -> toggleNotifications());
+        FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.WRAP_CONTENT, FrameLayout.LayoutParams.WRAP_CONTENT);
+        lp.gravity = Gravity.TOP | Gravity.END;
+        lp.topMargin = 12;
+        lp.rightMargin = 12;
+        root.addView(toggleBtn, lp);
+
+        setContentView(root);
+
         PeriodicWorkRequest req = new PeriodicWorkRequest.Builder(NewsWorker.class, 15, TimeUnit.MINUTES).build();
         WorkManager.getInstance(this).enqueueUniquePeriodicWork("news_check", ExistingPeriodicWorkPolicy.KEEP, req);
 
-        // Notification permission (Android 13+)
         if (Build.VERSION.SDK_INT >= 33) {
             if (ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
                 ActivityCompat.requestPermissions(this, new String[]{Manifest.permission.POST_NOTIFICATIONS}, 1001);
@@ -47,9 +68,30 @@ public class MainActivity extends AppCompatActivity {
         }
     }
 
+    private String label() {
+        return prefs.getBoolean("notif_enabled", false) ? "🔔 إشعارات: مفعلة" : "🔕 إشعارات: معطلة";
+    }
+
+    private void toggleNotifications() {
+        boolean now = !prefs.getBoolean("notif_enabled", false);
+        if (now && Build.VERSION.SDK_INT >= 33) {
+            if (ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+                ActivityCompat.requestPermissions(this, new String[]{Manifest.permission.POST_NOTIFICATIONS}, 1001);
+                // enable only if permission granted (handled in callback)
+                return;
+            }
+        }
+        prefs.edit().putBoolean("notif_enabled", now).apply();
+        toggleBtn.setText(label());
+    }
+
     @Override
-    public void onBackPressed() {
-        // default
-        super.onBackPressed();
+    public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+        if (requestCode == 1001) {
+            boolean granted = grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED;
+            prefs.edit().putBoolean("notif_enabled", granted).apply();
+            toggleBtn.setText(label());
+        }
     }
 }
