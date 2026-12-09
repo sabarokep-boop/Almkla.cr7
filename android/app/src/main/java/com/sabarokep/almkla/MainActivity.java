@@ -62,24 +62,6 @@ public class MainActivity extends AppCompatActivity {
         WorkManager.getInstance(this).enqueueUniquePeriodicWork("news_check", ExistingPeriodicWorkPolicy.KEEP, req);
         enqueueCheck();
 
-        // Ask to enable notifications on first launch
-        if (!prefs.contains("notif_asked")) {
-            prefs.edit().putBoolean("notif_asked", true).apply();
-            new android.app.AlertDialog.Builder(this)
-                    .setTitle("إشعارات المدرسة")
-                    .setMessage("هل تريد تفعيل إشعارات الأخبار والاختبارات؟")
-                    .setPositiveButton("نعم", (d, w) -> {
-                        if (Build.VERSION.SDK_INT >= 33 && ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
-                            ActivityCompat.requestPermissions(this, new String[]{Manifest.permission.POST_NOTIFICATIONS}, 1001);
-                        } else {
-                            prefs.edit().putBoolean("notif_enabled", true).apply();
-                            toggleBtn.setText(label());
-                            enqueueCheck();
-                        }
-                    })
-                    .setNegativeButton("لا", (d, w) -> prefs.edit().putBoolean("notif_enabled", false).apply())
-                    .show();
-        }
         if (!prefs.contains("notif_enabled")) {
             boolean canNotify = (Build.VERSION.SDK_INT < 33) ||
                     (ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED);
