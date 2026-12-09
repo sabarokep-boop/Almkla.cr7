@@ -114,6 +114,7 @@ footer{margin-top:50px;background:#0e1f4d;color:#e5efec;padding:28px 0;text-alig
 nav{min-width:0}
 .cta{background:var(--brand2);color:#1c1405;padding:7px 16px;border-radius:24px;font-weight:700;text-decoration:none;font-size:15px;white-space:nowrap}
 .cta-app{background:#16a34a;color:#fff}
+.cta-group{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 @media (hover:hover){.cta-app:hover{background:#15803d}}
 .quick{display:flex;gap:10px;overflow-x:auto;margin-top:18px;padding-bottom:4px}
 .quick a{flex:1 0 auto;background:var(--card);border:1px solid var(--line);border-radius:30px;padding:8px 18px;text-decoration:none;color:var(--ink);font-weight:700;font-size:15px;white-space:nowrap;text-align:center}
@@ -178,7 +179,8 @@ tr.today td{background:var(--soft);font-weight:700;color:var(--brand)}
  .wrap{padding:0 14px}
  header .wrap{flex-wrap:wrap;gap:4px 10px;padding-top:8px;padding-bottom:6px}
  .logo{font-size:17px;order:1}
- .cta{order:2;padding:6px 12px;font-size:13px}
+ .cta-group{order:2}
+ .cta{padding:6px 12px;font-size:13px}
  nav{order:3;width:100%;gap:2px}
  nav a{padding:4px 10px;font-size:13px}
  .hero{padding:24px 0 20px}
@@ -428,8 +430,10 @@ html.warm .rv{opacity:1!important;transform:none!important;transition:none!impor
   <nav>
     <a href="#about">عن المدرسة</a><a href="#books">الكتب المدرسية</a><a href="#journey">رحلة الطالب</a><a href="#news">الأخبار</a><a href="#schedule">بدء الدوام</a><a href="#exams">الاختبارات</a><a href="#contact">تواصل معنا</a><a href="#reviews">التقييمات</a>
   </nav>
-  <a class="cta" href="#register">📝 سجّل الآن</a>
-  <a class="cta cta-app" id="downloadAppBtn" href="android/Almkla.apk" download>🤖 تحميل التطبيق</a>
+  <div class="cta-group">
+    <a class="cta" href="#register">📝 سجّل الآن</a>
+    <a class="cta cta-app" id="downloadAppBtn" href="android/Almkla.apk" download>🤖 تحميل التطبيق</a>
+  </div>
 </div></header>
 
 <div class="hero" id="top"><div class="wrap">
