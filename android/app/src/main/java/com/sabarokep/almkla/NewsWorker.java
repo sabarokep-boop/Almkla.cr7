@@ -4,6 +4,8 @@ import android.app.NotificationChannel;
 import android.app.NotificationManager;
 import android.content.Context;
 import android.content.SharedPreferences;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
 import android.os.Build;
 
 import androidx.annotation.NonNull;
@@ -99,11 +101,19 @@ public class NewsWorker extends Worker {
         android.content.Intent open = new android.content.Intent(ctx, MainActivity.class);
         open.setFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK | android.content.Intent.FLAG_ACTIVITY_CLEAR_TOP);
         android.app.PendingIntent pi = android.app.PendingIntent.getActivity(ctx, (int) System.currentTimeMillis(), open, android.app.PendingIntent.FLAG_UPDATE_CURRENT | android.app.PendingIntent.FLAG_IMMUTABLE);
+        Bitmap logo = BitmapFactory.decodeResource(ctx.getResources(), R.mipmap.ic_launcher);
+        String text = subject + (body.isEmpty() ? "" : " — " + body);
         NotificationCompat.Builder b = new NotificationCompat.Builder(ctx, CHANNEL_ID)
-                .setSmallIcon(android.R.drawable.ic_dialog_info)
+                .setSmallIcon(R.drawable.ic_stat_school)
+                .setLargeIcon(logo)
+                .setColor(0xFF1E40AF)
                 .setContentTitle(title)
-                .setContentText(subject + (body.isEmpty() ? "" : " — " + body))
-                .setStyle(new NotificationCompat.BigTextStyle().bigText(subject + (body.isEmpty() ? "" : "\n" + body)))
+                .setContentText(text)
+                .setStyle(new NotificationCompat.BigPictureStyle()
+                        .bigPicture(logo)
+                        .bigLargeIcon((Bitmap) null)
+                        .setBigContentTitle(title)
+                        .setSummaryText(text))
                 .setAutoCancel(true)
                 .setContentIntent(pi)
                 .setPriority(NotificationCompat.PRIORITY_DEFAULT);
