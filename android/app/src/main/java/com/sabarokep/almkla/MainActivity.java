@@ -61,6 +61,12 @@ public class MainActivity extends AppCompatActivity {
         PeriodicWorkRequest req = new PeriodicWorkRequest.Builder(NewsWorker.class, 15, TimeUnit.MINUTES).build();
         WorkManager.getInstance(this).enqueueUniquePeriodicWork("news_check", ExistingPeriodicWorkPolicy.KEEP, req);
 
+        // Auto-enable notifications by default when permission is granted
+        if (!prefs.contains("notif_enabled")) {
+            boolean canNotify = (Build.VERSION.SDK_INT < 33) ||
+                    (ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED);
+            if (canNotify) prefs.edit().putBoolean("notif_enabled", true).apply();
+        }
         if (Build.VERSION.SDK_INT >= 33) {
             if (ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
                 ActivityCompat.requestPermissions(this, new String[]{Manifest.permission.POST_NOTIFICATIONS}, 1001);
