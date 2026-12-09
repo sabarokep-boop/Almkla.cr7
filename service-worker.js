@@ -1,4 +1,4 @@
-const CACHE = 'saba-rokb-v1';
+const CACHE = 'saba-rokb-v2';
 const PRECACHE = [
   './',
   './index.html',
@@ -26,6 +26,19 @@ self.addEventListener('fetch', function (e) {
   var url = new URL(e.request.url);
   // Never cache Supabase API or external
   if (url.origin !== self.location.origin) return;
+  // Always get the latest page from the network; use cache only when offline
+  if (e.request.mode === 'navigate' || url.pathname.endsWith('/') || url.pathname.endsWith('/index.html')) {
+    e.respondWith(
+      fetch(e.request).then(function (resp) {
+        if (resp && resp.status === 200 && resp.type === 'basic') {
+          var copy = resp.clone();
+          caches.open(CACHE).then(function (c) { c.put(e.request, copy); });
+        }
+        return resp;
+      }).catch(function () { return caches.match(e.request); })
+    );
+    return;
+  }
   e.respondWith(
     caches.match(e.request).then(function (cached) {
       var fetchPromise = fetch(e.request).then(function (resp) {
