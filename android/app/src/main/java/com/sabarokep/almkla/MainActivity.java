@@ -50,12 +50,21 @@ public class MainActivity extends AppCompatActivity {
 
         PeriodicWorkRequest req = new PeriodicWorkRequest.Builder(NewsWorker.class, 15, TimeUnit.MINUTES).build();
         WorkManager.getInstance(this).enqueueUniquePeriodicWork("news_check", ExistingPeriodicWorkPolicy.KEEP, req);
+        AlarmReceiver.schedule(this);
         enqueueCheck();
 
         if (!prefs.contains("notif_enabled")) {
             boolean canNotify = (Build.VERSION.SDK_INT < 33) ||
                     (ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED);
             if (canNotify) prefs.edit().putBoolean("notif_enabled", true).apply();
+        }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+            android.os.PowerManager pm = (android.os.PowerManager) getSystemService(POWER_SERVICE);
+            if (!pm.isIgnoringBatteryOptimizations(getPackageName())) {
+                android.content.Intent bi = new android.content.Intent(android.provider.Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS);
+                bi.setData(android.net.Uri.parse("package:" + getPackageName()));
+                startActivity(bi);
+            }
         }
         if (Build.VERSION.SDK_INT >= 33) {
             if (ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
