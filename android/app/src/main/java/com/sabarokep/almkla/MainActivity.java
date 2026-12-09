@@ -40,6 +40,7 @@ public class MainActivity extends AppCompatActivity {
         s.setDomStorageEnabled(true);
         s.setLoadWithOverviewMode(true);
         s.setUseWideViewPort(true);
+        s.setUserAgentString(s.getUserAgentString() + " AlmklaApp");
         webView.setWebViewClient(new WebViewClient());
         webView.loadUrl(SITE_URL);
         root.addView(webView, new FrameLayout.LayoutParams(

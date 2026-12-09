@@ -433,6 +433,7 @@ html.warm .rv{opacity:1!important;transform:none!important;transition:none!impor
     <h1><em>مجمع سبأ روكب للبنين</em></h1>
     <p>نبني جيلًا متعلمًا ومبدعًا بالعلم والأخلاق، وكل كتب الصفوف بين يديك.</p>
     <a class="btn" href="#books">📚 تصفّح الكتب المدرسية</a>
+    <a class="btn" id="downloadAppBtn" href="android/Almkla.apk" download>📱 تحميل التطبيق (Android)</a>
   </div>
 </div></div>
 
@@ -1385,5 +1386,11 @@ box.addEventListener("click",async function(e){
 })();
 </script>
  <script src="js/saba-effects.js" defer></script>
+<script>
+if (navigator.userAgent.indexOf("AlmklaApp") !== -1) {
+  var b = document.getElementById("downloadAppBtn");
+  if (b) b.style.display = "none";
+}
+</script>
 </body>
 </html>
