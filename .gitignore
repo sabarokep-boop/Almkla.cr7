@@ -1,0 +1,14 @@
+# Secrets / env
+.env
+.env.*
+*.pem
+*.p8
+VAPID_PRIVATE_KEY.txt
+supabase/.env
+
+# Build artifacts
+node_modules/
+dist/
+build/
+*.xcworkspace/xcuserdata/
+*.xcodeproj/xcuserdata/
