@@ -10,5 +10,6 @@ supabase/.env
 node_modules/
 dist/
 build/
+.gradle/
 *.xcworkspace/xcuserdata/
 *.xcodeproj/xcuserdata/

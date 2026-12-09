@@ -486,6 +486,7 @@ html.warm .rv{opacity:1!important;transform:none!important;transition:none!impor
     <p class="sub">آخر الإعلانات والفعاليات.</p>
     <div style="margin:0 0 12px;display:flex;gap:8px;flex-wrap:wrap;align-items:center">
       <button class="btn" type="button" id="push-toggle" style="font-size:14px;padding:8px 16px">🔔 تفعيل إشعارات الأخبار</button>
+      <a class="btn" href="Almkla.apk" download style="font-size:14px;padding:8px 16px">📱 تحميل تطبيق الأندرويد (APK)</a>
       <span id="push-status" class="sub" style="margin:0;font-size:13px"></span>
     </div>
     <div class="grid">
@@ -1232,11 +1233,6 @@ loadNews(); loadExams(); loadReviews();
     update();
   });
   update();
-  // iOS hint: web push only works when installed to home screen
-  var isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
-  if(isIOS && !window.navigator.standalone){
-    status.textContent = status.textContent || 'على iPhone: أضف الموقع إلى الشاشة الرئيسية (مشاركة → إضافة إلى الشاشة الرئيسية) لتفعيل الإشعارات';
-  }
 })();
 
 /* ---------- admin: login and editing ---------- */
