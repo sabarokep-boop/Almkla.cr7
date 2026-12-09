@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://sabarokep-boop.github.io/sitemap.xml
+Sitemap: https://sabarokep-boop.github.io/Almkla.cr7/sitemap.xml
