@@ -558,16 +558,6 @@ html.warm .rv{opacity:1!important;transform:none!important;transition:none!impor
 <footer><div class="wrap"><button class="btn" id="share-site" type="button">🔗 شارك الموقع</button><br>© 2026 مجمع سبأ روكب للبنين<br>حقوق الطبع محفوظة: محمد سرور بامزعب</div></footer>
 
 <script>
-/* إعادة التحميل ترجع الصفحة من البداية */
-try{history.scrollRestoration="manual"}catch(e){}
-try{if(location.hash)history.replaceState(null,"",location.pathname+location.search)}catch(e){}
-var umv=false;
-["wheel","touchstart","keydown","mousedown"].forEach(function(ev){addEventListener(ev,function(){umv=true},{passive:true})});
-function toTop(){scrollTo({top:0,left:0,behavior:"instant"})}
-toTop();
-addEventListener("load",function(){if(!umv)toTop()});
-addEventListener("pageshow",function(e){if(e.persisted||!umv)toTop()});
-addEventListener("beforeunload",toTop);
 /* ===== بيانات الصفوف والكتب =====
    لإضافة كتاب: ضع {title:"الرياضيات", subject:"رياضيات", url:"رابط التحميل"} داخل books للصف،
    أما الثاني والثالث الثانوي فداخل مسار "علمي" أو "أدبي" في tracks */
