@@ -919,35 +919,12 @@ window.addEventListener("pageshow",function(e){if(e.persisted)setTimeout(functio
 var lastY=0;
 function onS(){var h=document.documentElement,m=h.scrollHeight-h.clientHeight;bar.style.width=(m>0?h.scrollTop/m*100:0)+"%";document.querySelector("header").classList.toggle("sc",h.scrollTop>10);var y=h.scrollTop;if(y>90&&y>lastY+4)document.body.classList.add("hid");else if(y<lastY-4||y<=90)document.body.classList.remove("hid");lastY=y}
 addEventListener("scroll",onS,{passive:true});onS();
-/* تسخين خفي أثناء شاشة البداية: يجرّب الحركة والتمرير مرة قبل أن يضغط الزائر */
+/* تحميل صورة الواجهة مسبقاً بدون تحريك الصفحة */
 (function(){
   try{
     var hb=getComputedStyle(document.querySelector(".hero")).backgroundImage,m=/url\(["']?([^"')]+)["']?\)/.exec(hb);
     if(m){var pi=new Image();pi.src=m[1];if(pi.decode)pi.decode().catch(function(){})}
   }catch(e){}
-  function run(){
-    if(umv||performance.now()>1500)return;
-    if(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches)return;
-    var root=document.documentElement,body=document.body,sc=document.scrollingElement||root,mb=document.getElementById("mbg"),
-        max=sc.scrollHeight-sc.clientHeight;
-    if(max<50)return;
-    var N=Math.max(10,Math.min(24,Math.round(max/(innerHeight*0.7)))),i=0;
-    root.style.scrollBehavior="auto";root.classList.add("mv","warm");
-    if(0&&mb)mb.setAttribute("stdDeviation","0 2");
-    body.classList.add("moving");
-    function fin(){
-      body.classList.remove("moving");if(0&&mb)mb.setAttribute("stdDeviation","0 0");
-      root.classList.remove("mv","warm");sc.scrollTop=0;root.style.scrollBehavior="";
-      body.classList.remove("hid");
-    }
-    function step(){
-      if(umv||i>N*2||performance.now()>1950){fin();return}
-      var k=i<=N?i/N:(2*N-i)/N;sc.scrollTop=max*k;i++;requestAnimationFrame(step);
-    }
-    step();
-  }
-  if(document.readyState==="complete")setTimeout(run,50);
-  else addEventListener("load",function(){setTimeout(run,50)});
 })();
 
 /* ===== جداول الاختبارات =====
