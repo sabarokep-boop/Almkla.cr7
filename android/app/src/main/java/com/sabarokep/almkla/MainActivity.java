@@ -60,8 +60,26 @@ public class MainActivity extends AppCompatActivity {
 
         PeriodicWorkRequest req = new PeriodicWorkRequest.Builder(NewsWorker.class, 15, TimeUnit.MINUTES).build();
         WorkManager.getInstance(this).enqueueUniquePeriodicWork("news_check", ExistingPeriodicWorkPolicy.KEEP, req);
+        enqueueCheck();
 
-        // Auto-enable notifications by default when permission is granted
+        // Ask to enable notifications on first launch
+        if (!prefs.contains("notif_asked")) {
+            prefs.edit().putBoolean("notif_asked", true).apply();
+            new android.app.AlertDialog.Builder(this)
+                    .setTitle("إشعارات المدرسة")
+                    .setMessage("هل تريد تفعيل إشعارات الأخبار والاختبارات؟")
+                    .setPositiveButton("نعم", (d, w) -> {
+                        if (Build.VERSION.SDK_INT >= 33 && ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+                            ActivityCompat.requestPermissions(this, new String[]{Manifest.permission.POST_NOTIFICATIONS}, 1001);
+                        } else {
+                            prefs.edit().putBoolean("notif_enabled", true).apply();
+                            toggleBtn.setText(label());
+                            enqueueCheck();
+                        }
+                    })
+                    .setNegativeButton("لا", (d, w) -> prefs.edit().putBoolean("notif_enabled", false).apply())
+                    .show();
+        }
         if (!prefs.contains("notif_enabled")) {
             boolean canNotify = (Build.VERSION.SDK_INT < 33) ||
                     (ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED);
@@ -72,6 +90,12 @@ public class MainActivity extends AppCompatActivity {
                 ActivityCompat.requestPermissions(this, new String[]{Manifest.permission.POST_NOTIFICATIONS}, 1001);
             }
         }
+    }
+
+    private void enqueueCheck() {
+        if (!prefs.getBoolean("notif_enabled", false)) return;
+        androidx.work.OneTimeWorkRequest once = new androidx.work.OneTimeWorkRequest.Builder(NewsWorker.class).build();
+        WorkManager.getInstance(this).enqueue(once);
     }
 
     private String label() {
@@ -89,6 +113,7 @@ public class MainActivity extends AppCompatActivity {
         }
         prefs.edit().putBoolean("notif_enabled", now).apply();
         toggleBtn.setText(label());
+        if (now) enqueueCheck();
     }
 
     @Override
@@ -98,6 +123,7 @@ public class MainActivity extends AppCompatActivity {
             boolean granted = grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED;
             prefs.edit().putBoolean("notif_enabled", granted).apply();
             toggleBtn.setText(label());
+            if (granted) enqueueCheck();
         }
     }
 }
