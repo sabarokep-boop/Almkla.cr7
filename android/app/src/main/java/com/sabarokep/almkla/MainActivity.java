@@ -73,9 +73,10 @@ public class MainActivity extends AppCompatActivity {
                     (ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED);
             if (canNotify) prefs.edit().putBoolean("notif_enabled", true).apply();
         }
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M && !prefs.getBoolean("batt_asked", false)) {
             android.os.PowerManager pm = (android.os.PowerManager) getSystemService(POWER_SERVICE);
             if (!pm.isIgnoringBatteryOptimizations(getPackageName())) {
+                prefs.edit().putBoolean("batt_asked", true).apply();
                 android.content.Intent bi = new android.content.Intent(android.provider.Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS);
                 bi.setData(android.net.Uri.parse("package:" + getPackageName()));
                 startActivity(bi);
