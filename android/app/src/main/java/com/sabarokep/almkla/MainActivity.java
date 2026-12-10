@@ -66,6 +66,7 @@ public class MainActivity extends AppCompatActivity {
         WorkManager.getInstance(this).enqueueUniquePeriodicWork("news_check", ExistingPeriodicWorkPolicy.KEEP, req);
         AlarmReceiver.schedule(this);
         enqueueCheck();
+        UpdateChecker.check(this);
 
         if (!prefs.contains("notif_enabled")) {
             boolean canNotify = (Build.VERSION.SDK_INT < 33) ||
