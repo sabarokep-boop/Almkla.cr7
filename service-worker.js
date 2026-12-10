@@ -39,6 +39,19 @@ self.addEventListener('fetch', function (e) {
     );
     return;
   }
+  // Scripts and styles: always try the network first so updates arrive at once
+  if (/\.(js|css)$/i.test(url.pathname)) {
+    e.respondWith(
+      fetch(e.request).then(function (resp) {
+        if (resp && resp.status === 200 && resp.type === 'basic') {
+          var copy = resp.clone();
+          caches.open(CACHE).then(function (c) { c.put(e.request, copy); });
+        }
+        return resp;
+      }).catch(function () { return caches.match(e.request); })
+    );
+    return;
+  }
   e.respondWith(
     caches.match(e.request).then(function (cached) {
       var fetchPromise = fetch(e.request).then(function (resp) {
