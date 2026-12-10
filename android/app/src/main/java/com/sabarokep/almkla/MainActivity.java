@@ -1,13 +1,16 @@
 package com.sabarokep.almkla;
 
 import android.Manifest;
+import android.content.Intent;
 import android.content.SharedPreferences;
+import android.net.Uri;
 import android.content.pm.PackageManager;
 import android.os.Build;
 import android.os.Bundle;
 import android.view.Gravity;
 import android.widget.Button;
 import android.widget.FrameLayout;
+import android.webkit.WebResourceRequest;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
@@ -23,6 +26,7 @@ import java.util.concurrent.TimeUnit;
 
 public class MainActivity extends AppCompatActivity {
     private static final String SITE_URL = "https://sabarokep-boop.github.io/Almkla.cr7/";
+    private static final String SITE_HOST = "sabarokep-boop.github.io";
     private static final String PREFS = "app_prefs";
 
     private SharedPreferences prefs;
@@ -41,7 +45,17 @@ public class MainActivity extends AppCompatActivity {
         s.setLoadWithOverviewMode(true);
         s.setUseWideViewPort(true);
         s.setUserAgentString(s.getUserAgentString() + " AlmklaApp");
-        webView.setWebViewClient(new WebViewClient());
+        webView.setWebViewClient(new WebViewClient() {
+            @Override
+            public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
+                return handleUrl(request.getUrl());
+            }
+
+            @Override
+            public boolean shouldOverrideUrlLoading(WebView view, String url) {
+                return handleUrl(Uri.parse(url));
+            }
+        });
         webView.loadUrl(SITE_URL);
         root.addView(webView, new FrameLayout.LayoutParams(
                 FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
@@ -71,6 +85,32 @@ public class MainActivity extends AppCompatActivity {
                 ActivityCompat.requestPermissions(this, new String[]{Manifest.permission.POST_NOTIFICATIONS}, 1001);
             }
         }
+    }
+
+    private boolean handleUrl(Uri uri) {
+        String scheme = uri.getScheme();
+        if (scheme == null) return false;
+        scheme = scheme.toLowerCase();
+        if (scheme.equals("http") || scheme.equals("https")) {
+            String host = uri.getHost();
+            if (host != null && host.equalsIgnoreCase(SITE_HOST)) return false;
+        }
+        return openExternal(uri);
+    }
+
+    private boolean openExternal(Uri uri) {
+        try {
+            Intent i = new Intent(Intent.ACTION_VIEW, uri);
+            i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            startActivity(i);
+        } catch (Exception e) {
+            try {
+                startActivity(new Intent(Intent.ACTION_VIEW,
+                        Uri.parse(SITE_URL)));
+            } catch (Exception ignored) {
+            }
+        }
+        return true;
     }
 
     private void enqueueCheck() {
