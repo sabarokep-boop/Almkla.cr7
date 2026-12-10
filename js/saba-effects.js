@@ -187,28 +187,6 @@
     }, 1200);
   }
 
-  /* عدّاد الأرقام في شريط الإحصاءات */
-  function countUp() {
-    if (reduce) return;
-    $$(".stats .stat b").forEach(function (b) {
-      var raw = (b.textContent || "").trim();
-      if (!/^\d{1,4}$/.test(raw)) return;
-      if (b.dataset.sfxCount) return;
-      b.dataset.sfxCount = "1";
-      var target = parseInt(raw, 10), t0 = 0, dur = 1100 + Math.min(target, 40) * 20;
-      function step(t) {
-        if (!t0) t0 = t;
-        var p = Math.min(1, (t - t0) / dur);
-        var eased = 1 - Math.pow(1 - p, 3);
-        b.textContent = String(Math.round(target * eased));
-        if (p < 1) raf(step);
-        else b.textContent = String(target);
-      }
-      b.textContent = "0";
-      setTimeout(function () { raf(step); }, 260);
-    });
-  }
-
   /* =========================================================
      4) رصد الأقسام (Scrollspy)
      ========================================================= */
@@ -566,7 +544,4 @@
     }).observe(panel, { attributes: true, attributeFilter: ["style", "class"] });
   }
 
-  countUp();
-  /* بعد بناء محتوى JS الديناميكي، أعد محاولة العدّ */
-  setTimeout(countUp, 1500);
 })();
