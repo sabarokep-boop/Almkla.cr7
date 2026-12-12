@@ -1041,9 +1041,10 @@ function grp(id){return (typeof EX!=="undefined"?EX:[]).filter(function(g){retur
 /* ---------- public: show news and exams from the database ---------- */
 async function loadNews(){
   var r=await sb.from("news").select("*").order("created_at",{ascending:false});
-  if(r.error||!r.data) return;
+  if(r.error){ console.error('loadNews failed', r.error); return; }
+  if(!r.data) return;
   var grid=document.querySelector("#news .grid");
-  if(!grid) return;
+  if(!grid){ console.error('loadNews: grid not found'); return; }
   grid.querySelectorAll("[data-db]").forEach(function(n){n.remove()});
   r.data.slice().reverse().forEach(function(n){
     var d=new Date(n.created_at);
@@ -1363,10 +1364,13 @@ box.addEventListener("click",async function(e){
     var title=document.getElementById("adm-nt").value.trim(), body=document.getElementById("adm-nb").value.trim();
     if(!title){ msg("اكتب عنوان الخبر"); return; }
     var r1=await sb.from("news").insert({title:title,body:body});
-    if(r1.error){ msg("تعذر النشر: "+r1.error.message); return; }
+    if(r1.error){ console.error('news insert failed', r1.error); msg("تعذر النشر: "+r1.error.message); return; }
     // trigger push notification (edge function; safe if not deployed)
     try { await sb.functions.invoke('send-push', { body: { title: title, body: body || '', url: 'https://sabarokep-boop.github.io/Almkla.cr7/#news' } }); } catch (e) {}
-    await refreshAll(); return;
+    await loadNews();
+    await refreshAll();
+    msg("تم نشر الخبر ✅");
+    return;
   }
   if(t.id==="adm-addexam-all"){
     var et=document.getElementById("adm-geType")?document.getElementById("adm-geType").value:"امتحانات نهائية";
