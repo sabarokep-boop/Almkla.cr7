@@ -1390,18 +1390,6 @@ box.addEventListener("click",async function(e){
     if(!g||(g.tracks&&!xT)){ console.log('addexam: no folder selected'); xmsg("اختر المجلد أولًا"); return; }
     var ed=document.getElementById("adm-ed").value, es=document.getElementById("adm-es").value.trim();
     var et=document.getElementById("adm-geType")?document.getElementById("adm-geType").value:"امتحانات نهائية";
-    if(et==="امتحانات نهائية"){
-      await sb.from("exams").delete().eq("grade","__badge__");
-      var now=new Date();
-      var ed2=now.getFullYear()+"-"+String(now.getMonth()+1).padStart(2,"0")+"-"+String(now.getDate()).padStart(2,"0");
-      var f=fmtDate(ed2);
-      var payload={subject:et,exam_date:ed2,day:f.day,grade:"__badge__",track:null,date_label:f.label,exam_type:et};
-      var r2=await sb.from("exams").insert(payload);
-      if(r2.error&&/exam_type|schema cache|column/i.test((r2.error.message||"")+" "+(r2.error.code||""))){ delete payload.exam_type; r2=await sb.from("exams").insert(payload); }
-      if(r2.error){ xmsg("تعذر الإضافة: "+r2.error.message); return; }
-      xmsg("تم تعيين امتحانات نهائية ✅");
-      await refreshEx(); return;
-    }
     if(!ed||!es){ console.log('addexam: empty input', ed, es); xmsg("اكتب اسم المادة والتاريخ"); return; }
     var f=fmtDate(ed), track=g.tracks?xT:null;
     var payload={subject:es,exam_date:ed,day:f.day,grade:g.id,track:track,date_label:f.label,exam_type:et};
