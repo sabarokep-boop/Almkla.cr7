@@ -1334,9 +1334,11 @@ box.addEventListener("change",async function(e){
   var f=fmtDate(ed);
   var payload={subject:et,exam_date:ed,day:f.day,grade:"__badge__",track:null,date_label:f.label,exam_type:et};
   var r=await sb.from("exams").insert(payload);
-  if(r.error&&/exam_type|schema cache|column/i.test((r.error.message||"")+" "+(r.error.code||""))){ delete payload.exam_type; await sb.from("exams").insert(payload); }
+  if(r.error){ console.error('badge insert failed', r.error); }
+  if(r.error&&/exam_type|schema cache|column/i.test((r.error.message||"")+" "+(r.error.code||""))){ delete payload.exam_type; var r2=await sb.from("exams").insert(payload); if(r2.error) console.error('badge insert retry failed', r2.error); }
   await refreshEx();
   var sel=document.getElementById("adm-geType"); if(sel) sel.value=et;
+  console.log('changed to', et, 'sel now', sel?sel.value:'none');
 });
 ov.addEventListener("click",function(e){ if(e.target===ov) closeModal(); });
 box.addEventListener("click",async function(e){
