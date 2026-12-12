@@ -950,24 +950,28 @@ var EX=[
    ["2026-11-25","الأربعاء","25 نوفمبر","الحاسوب"]
  ],"أدبي":[]}}
 ];
-var exCur=null,exTrk=null,exType="امتحانات";
-var EXAM_TYPES=["شهري أول","شهري ثاني","امتحانات"];
+var exCur=null,exTrk=null,exType="امتحانات نهائية";
+var EXAM_TYPES=["امتحانات نهائية","شهري أول","شهري ثاني"];
 function exRender(){
   var cnt=function(g){return g.tracks?Object.keys(g.tracks).reduce(function(n,k){return n+g.tracks[k].length},0):g.rows.length};
   var btn=function(g){var n=cnt(g);return '<button class="gbtn'+(g.id===exCur?' on':'')+'" data-ex="'+g.id+'">'+g.name+'<small>'+(g.tracks?'علمي وأدبي':(n?n+(n>10?' اختبارًا':n>2?' اختبارات':n===2?' اختباران':' اختبار'):'قريبًا'))+'</small></button>'};
   var grp3=function(ids){return '<div class="grades">'+EX.filter(function(g){return ids.indexOf(g.id)>-1}).map(btn).join("")+'</div>'};
   $("ex-g").innerHTML='<div class="stage">🏫 الأساسي</div>'+grp3(["e7","e8","e9"])+'<div class="stage">🎓 الثانوي</div>'+grp3(["e1","e2","e3"]);
   var g=EX.filter(function(x){return x.id===exCur})[0],tb=$("ex-t"),etb=$("ex-type"),l=$("ex-list"),rows=null;
+  var typeStyle=function(t){return t==="امتحانات نهائية"?'background:rgba(220,38,38,.18);border-color:rgba(220,38,38,.55)':'background:rgba(22,163,74,.18);border-color:rgba(22,163,74,.55)'};
+  var typeBtns=EXAM_TYPES.map(function(t){return '<button class="gbtn'+(t===exType?' on':'')+'" data-eType="'+t+'" style="'+typeStyle(t)+'">'+t+'</button>'}).join("");
   if(!g){tb.style.display="none";etb.style.display="none";$("ex-title").textContent="جدول الاختبارات";l.innerHTML='<div class="empty">👆 اختر الصف لتظهر لك جداول الاختبارات</div>';return}
   if(g.tracks){
-    tb.innerHTML='<div class="stage">اختر المسار</div><div class="grades">'+Object.keys(g.tracks).map(function(t){return '<button class="gbtn'+(t===exTrk?' on':'')+'" data-et="'+t+'">'+t+'</button>'}).join("")+'</div>';
+    tb.innerHTML='<div class="grades">'+Object.keys(g.tracks).map(function(t){return '<button class="gbtn'+(t===exTrk?' on':'')+'" data-et="'+t+'">'+t+'</button>'}).join("")+typeBtns+'</div>';
     tb.style.display="block";rows=exTrk?g.tracks[exTrk]:null;
-  }else{tb.style.display="none";rows=g.rows}
-  if(rows===null){etb.style.display="none";l.innerHTML='<div class="empty">👆 اختر المسار (علمي أو أدبي) ليظهر الجدول</div>';return}
+  }else{
+    tb.innerHTML='<div class="grades">'+typeBtns+'</div>';
+    tb.style.display="block";rows=g.rows;
+  }
+  etb.style.display="none";
+  if(rows===null){l.innerHTML='<div class="empty">👆 اختر المسار (علمي أو أدبي) ليظهر الجدول</div>';return}
   if(EXAM_TYPES.indexOf(exType)===-1) exType=EXAM_TYPES[0];
-  etb.innerHTML='<div class="stage">نوع الاختبار</div><div class="grades">'+EXAM_TYPES.map(function(t){return '<button class="gbtn'+(t===exType?' on':'')+'" data-eType="'+t+'">'+t+'</button>'}).join("")+'</div>';
-  etb.style.display="block";
-  var filtered=rows.filter(function(r){return (r[4]||"امتحانات")===exType});
+  var filtered=rows.filter(function(r){return (r[4]||"امتحانات نهائية")===exType});
   $("ex-title").textContent="اختبارات "+g.name+(g.tracks&&exTrk?" – "+exTrk:"")+" – "+exType;
   if(!filtered.length){l.innerHTML='<div class="empty">🗓 سيُنشر جدول الاختبارات قريبًا</div>';return}
   var d=new Date(),t=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
@@ -978,7 +982,7 @@ document.addEventListener("click",function(e){
   if(!b)return;
   if(b.getAttribute("data-eType")){exType=b.getAttribute("data-eType")}
   else if(b.getAttribute("data-et")){exTrk=b.getAttribute("data-et")}
-  else{exCur=b.getAttribute("data-ex");exTrk=null;exType="امتحانات"}
+  else{exCur=b.getAttribute("data-ex");exTrk=null;exType="امتحانات نهائية"}
   exRender();
 });
 exRender();
@@ -1062,7 +1066,7 @@ async function loadExams(){
   if(r.error||!r.data||typeof EX==="undefined") return;
   EX.forEach(function(g){
     var mine=r.data.filter(function(x){return x.grade===g.id});
-    var row=function(x){return [x.exam_date,x.day,x.date_label,x.subject,x.exam_type||"امتحانات"]};
+    var row=function(x){var t=x.exam_type; if(!t||t==="امتحانات") t="امتحانات نهائية"; return [x.exam_date,x.day,x.date_label,x.subject,t]};
     if(g.tracks){ Object.keys(g.tracks).forEach(function(t){ g.tracks[t]=mine.filter(function(x){return x.track===t}).map(row) }); }
     else { g.rows=mine.map(row); }
   });
@@ -1250,7 +1254,13 @@ function examsOf(gid,trk){return admData.exams.filter(function(x){return x.grade
 function xmsg(m){var e=document.getElementById("adm-xmsg");if(e)e.textContent=m}
 function examSection(){
   var L=(typeof EX!=="undefined"?EX:[]);
-  var h='<div class="adm-h">📁 الاختبارات (اختر مجلد الصف)</div><div class="adm-folders">'+L.map(function(g){
+  var h='<div class="adm-h">➕ إضافة اختبار إلى جميع الصفوف</div>'+
+    '<input id="adm-ged" type="date">'+
+    '<input id="adm-ges" placeholder="اسم المادة">'+
+    '<select id="adm-geType"><option>امتحانات نهائية</option><option>شهري أول</option><option>شهري ثاني</option></select>'+
+    '<button class="p" id="adm-addexam-all">➕ إضافة إلى جميع الصفوف</button>'+
+    '<div class="adm-msg" id="adm-gxmsg"></div>'+
+    '<div class="adm-h">📁 الاختبارات (اختر مجلد الصف للحذف)</div><div class="adm-folders">'+L.map(function(g){
     return '<button type="button" class="adm-f'+(g.id===xG?' on':'')+'" data-xg="'+esc(g.id)+'">📁 '+esc(g.name)+'<small>'+examsOf(g.id).length+' اختبار</small></button>';
   }).join("")+'</div>';
   var g=grp(xG);
@@ -1266,7 +1276,7 @@ function examSection(){
   return h+'<div class="adm-folder"><div class="adm-h" style="margin-top:0">📂 '+esc(name)+'</div>'+
     '<input id="adm-ed" type="date">'+
     '<input id="adm-es" placeholder="اسم المادة">'+
-    '<select id="adm-eType"><option>شهري أول</option><option>شهري ثاني</option><option selected>امتحانات</option></select>'+
+    '<select id="adm-eType"><option>امتحانات نهائية</option><option>شهري أول</option><option>شهري ثاني</option></select>'+
     '<button class="p" id="adm-addexam">➕ إضافة اختبار إلى هذا المجلد</button>'+
     '<div class="adm-msg" id="adm-xmsg"></div>'+
     (list.length?list.map(function(x){return '<div class="adm-item"><span>'+esc(x.subject)+' - '+esc(x.day||"")+' '+esc(x.date_label)+(x.exam_type?' ('+esc(x.exam_type)+')':'')+'</span><button class="d" data-delexam="'+esc(x.id)+'">حذف</button></div>'}).join(""):'<div class="adm-msg" style="color:#9fb0cc">لا توجد اختبارات في هذا المجلد.</div>')+
@@ -1350,11 +1360,28 @@ box.addEventListener("click",async function(e){
     try { await sb.functions.invoke('send-push', { body: { title: title, body: body || '', url: 'https://sabarokep-boop.github.io/Almkla.cr7/#news' } }); } catch (e) {}
     await refreshAll(); return;
   }
+  if(t.id==="adm-addexam-all"){
+    var ed=document.getElementById("adm-ged").value, es=document.getElementById("adm-ges").value.trim();
+    var et=document.getElementById("adm-geType")?document.getElementById("adm-geType").value:"امتحانات نهائية";
+    var gxmsg=document.getElementById("adm-gxmsg");
+    if(!ed||!es){ if(gxmsg)gxmsg.textContent="اكتب اسم المادة والتاريخ"; return; }
+    var f=fmtDate(ed);
+    var rows=[];
+    EX.forEach(function(g){
+      if(g.tracks){ Object.keys(g.tracks).forEach(function(tr){ rows.push({subject:es,exam_date:ed,day:f.day,grade:g.id,track:tr,date_label:f.label,exam_type:et}) }) }
+      else { rows.push({subject:es,exam_date:ed,day:f.day,grade:g.id,track:null,date_label:f.label,exam_type:et}) }
+    });
+    var r=await sb.from("exams").insert(rows);
+    if(r.error&&/exam_type|schema cache|column/i.test((r.error.message||"")+" "+(r.error.code||""))){ rows.forEach(function(x){delete x.exam_type}); r=await sb.from("exams").insert(rows); }
+    if(r.error){ if(gxmsg)gxmsg.textContent="تعذر الإضافة: "+r.error.message; return; }
+    if(gxmsg)gxmsg.textContent="تمت الإضافة إلى جميع الصفوف ✅";
+    await refreshEx(); return;
+  }
   if(t.id==="adm-addexam"){
     var g=grp(xG);
     if(!g||(g.tracks&&!xT)){ xmsg("اختر المجلد أولًا"); return; }
     var ed=document.getElementById("adm-ed").value, es=document.getElementById("adm-es").value.trim();
-    var et=document.getElementById("adm-eType")?document.getElementById("adm-eType").value:"امتحانات";
+    var et=document.getElementById("adm-eType")?document.getElementById("adm-eType").value:"امتحانات نهائية";
     if(!ed||!es){ xmsg("اكتب اسم المادة والتاريخ"); return; }
     var f=fmtDate(ed), track=g.tracks?xT:null;
     var payload={subject:es,exam_date:ed,day:f.day,grade:g.id,track:track,date_label:f.label,exam_type:et};
