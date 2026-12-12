@@ -1371,32 +1371,16 @@ box.addEventListener("click",async function(e){
   if(t.id==="adm-addexam-all"){
     var et=document.getElementById("adm-geType")?document.getElementById("adm-geType").value:"امتحانات نهائية";
     var gxmsg=document.getElementById("adm-gxmsg");
-    if(et==="امتحانات نهائية"){
-      // final exams: only show the red badge, do not add exam rows
-      await sb.from("exams").delete().eq("grade","__badge__");
-      var now=new Date();
-      var ed=now.getFullYear()+"-"+String(now.getMonth()+1).padStart(2,"0")+"-"+String(now.getDate()).padStart(2,"0");
-      var f=fmtDate(ed);
-      var payload={subject:et,exam_date:ed,day:f.day,grade:"__badge__",track:null,date_label:f.label,exam_type:et};
-      var r=await sb.from("exams").insert(payload);
-      if(r.error&&/exam_type|schema cache|column/i.test((r.error.message||"")+" "+(r.error.code||""))){ delete payload.exam_type; r=await sb.from("exams").insert(payload); }
-      if(r.error){ if(gxmsg)gxmsg.textContent="تعذر الإضافة: "+r.error.message; return; }
-      if(gxmsg)gxmsg.textContent="تم تعيين امتحانات نهائية ✅";
-      await refreshEx(); return;
-    }
+    // only update the badge, never add exam rows
+    await sb.from("exams").delete().eq("grade","__badge__");
     var now=new Date();
     var ed=now.getFullYear()+"-"+String(now.getMonth()+1).padStart(2,"0")+"-"+String(now.getDate()).padStart(2,"0");
-    var es=et;
     var f=fmtDate(ed);
-    var rows=[];
-    EX.forEach(function(g){
-      if(g.tracks){ Object.keys(g.tracks).forEach(function(tr){ rows.push({subject:es,exam_date:ed,day:f.day,grade:g.id,track:tr,date_label:f.label,exam_type:et}) }) }
-      else { rows.push({subject:es,exam_date:ed,day:f.day,grade:g.id,track:null,date_label:f.label,exam_type:et}) }
-    });
-    var r=await sb.from("exams").insert(rows);
-    if(r.error&&/exam_type|schema cache|column/i.test((r.error.message||"")+" "+(r.error.code||""))){ rows.forEach(function(x){delete x.exam_type}); r=await sb.from("exams").insert(rows); }
+    var payload={subject:et,exam_date:ed,day:f.day,grade:"__badge__",track:null,date_label:f.label,exam_type:et};
+    var r=await sb.from("exams").insert(payload);
+    if(r.error&&/exam_type|schema cache|column/i.test((r.error.message||"")+" "+(r.error.code||""))){ delete payload.exam_type; r=await sb.from("exams").insert(payload); }
     if(r.error){ if(gxmsg)gxmsg.textContent="تعذر الإضافة: "+r.error.message; return; }
-    if(gxmsg)gxmsg.textContent="تمت الإضافة إلى جميع الصفوف ✅";
+    if(gxmsg)gxmsg.textContent="تم التحديث ✅";
     await refreshEx(); return;
   }
   if(t.id==="adm-addexam"){
