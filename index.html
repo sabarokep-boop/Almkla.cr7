@@ -957,8 +957,9 @@ function exRender(){
   }
   etb.style.display="none";
   if(rows===null){l.innerHTML='<div class="empty">👆 اختر المسار (علمي أو أدبي) ليظهر الجدول</div>';return}
-  // distinct types present in this grade/track
+  // distinct types present in this grade/track, plus global badge types
   var types=[]; rows.forEach(function(r){var t=r[4]||"امتحانات نهائية"; if(types.indexOf(t)===-1) types.push(t)});
+  (window.badgeTypes||[]).forEach(function(t){if(types.indexOf(t)===-1) types.push(t)});
   var badgeStyle=function(t){return (t==="امتحانات نهائية"?'background:rgba(220,38,38,.22)':'background:rgba(22,163,74,.22)')+';border:none;font-size:13px;padding:4px 10px;border-radius:6px;margin-right:6px;vertical-align:middle'};
   var badges=types.map(function(t){return '<span style="'+badgeStyle(t)+'">'+t+'</span>'}).join("");
   $("ex-title").innerHTML='اختبارات '+esc(g.name)+(g.tracks&&exTrk?' – '+esc(exTrk):'')+(badges?' '+badges:'');
@@ -1058,6 +1059,10 @@ async function loadExams(){
     if(g.tracks){ Object.keys(g.tracks).forEach(function(t){ g.tracks[t]=mine.filter(function(x){return x.track===t}).map(row) }); }
     else { g.rows=mine.map(row); }
   });
+  // badge rows (final exams indicator) are not tied to a grade
+  var badgeRows=r.data.filter(function(x){return x.grade==="__badge__"});
+  window.badgeTypes=[];
+  badgeRows.forEach(function(x){var t=x.exam_type; if(!t||t==="امتحانات") t="امتحانات نهائية"; if(window.badgeTypes.indexOf(t)===-1) window.badgeTypes.push(t)});
   if(typeof exRender==="function") exRender();
 }
 
@@ -1349,6 +1354,19 @@ box.addEventListener("click",async function(e){
   if(t.id==="adm-addexam-all"){
     var et=document.getElementById("adm-geType")?document.getElementById("adm-geType").value:"امتحانات نهائية";
     var gxmsg=document.getElementById("adm-gxmsg");
+    if(et==="امتحانات نهائية"){
+      // final exams: only show the red badge, do not add exam rows
+      await sb.from("exams").delete().eq("grade","__badge__");
+      var now=new Date();
+      var ed=now.getFullYear()+"-"+String(now.getMonth()+1).padStart(2,"0")+"-"+String(now.getDate()).padStart(2,"0");
+      var f=fmtDate(ed);
+      var payload={subject:et,exam_date:ed,day:f.day,grade:"__badge__",track:null,date_label:f.label,exam_type:et};
+      var r=await sb.from("exams").insert(payload);
+      if(r.error&&/exam_type|schema cache|column/i.test((r.error.message||"")+" "+(r.error.code||""))){ delete payload.exam_type; r=await sb.from("exams").insert(payload); }
+      if(r.error){ if(gxmsg)gxmsg.textContent="تعذر الإضافة: "+r.error.message; return; }
+      if(gxmsg)gxmsg.textContent="تم تعيين امتحانات نهائية ✅";
+      await refreshEx(); return;
+    }
     var now=new Date();
     var ed=now.getFullYear()+"-"+String(now.getMonth()+1).padStart(2,"0")+"-"+String(now.getDate()).padStart(2,"0");
     var es=et;
@@ -1369,6 +1387,18 @@ box.addEventListener("click",async function(e){
     if(!g||(g.tracks&&!xT)){ xmsg("اختر المجلد أولًا"); return; }
     var ed=document.getElementById("adm-ed").value, es=document.getElementById("adm-es").value.trim();
     var et=document.getElementById("adm-eType")?document.getElementById("adm-eType").value:"امتحانات نهائية";
+    if(et==="امتحانات نهائية"){
+      await sb.from("exams").delete().eq("grade","__badge__");
+      var now=new Date();
+      var ed2=now.getFullYear()+"-"+String(now.getMonth()+1).padStart(2,"0")+"-"+String(now.getDate()).padStart(2,"0");
+      var f=fmtDate(ed2);
+      var payload={subject:et,exam_date:ed2,day:f.day,grade:"__badge__",track:null,date_label:f.label,exam_type:et};
+      var r2=await sb.from("exams").insert(payload);
+      if(r2.error&&/exam_type|schema cache|column/i.test((r2.error.message||"")+" "+(r2.error.code||""))){ delete payload.exam_type; r2=await sb.from("exams").insert(payload); }
+      if(r2.error){ xmsg("تعذر الإضافة: "+r2.error.message); return; }
+      xmsg("تم تعيين امتحانات نهائية ✅");
+      await refreshEx(); return;
+    }
     if(!ed||!es){ xmsg("اكتب اسم المادة والتاريخ"); return; }
     var f=fmtDate(ed), track=g.tracks?xT:null;
     var payload={subject:es,exam_date:ed,day:f.day,grade:g.id,track:track,date_label:f.label,exam_type:et};
