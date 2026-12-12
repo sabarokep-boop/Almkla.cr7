@@ -1272,11 +1272,27 @@ function examSection(){
     '<input id="adm-ed" type="date">'+
     '<input id="adm-es" placeholder="اسم المادة">'+
     '<button class="p" id="adm-addexam">➕ إضافة اختبار إلى هذا المجلد</button>'+
+    '<div style="margin-top:8px"><select id="adm-copysrc" style="padding:6px 8px;border-radius:8px;border:1px solid #ccc"></select>'+
+    '<button class="p" id="adm-copyexam" style="margin-right:6px">📋 نسخ اختبارات من مجلد</button></div>'+
     '<div class="adm-msg" id="adm-xmsg"></div>'+
     (list.length?list.map(function(x){return '<div class="adm-item"><span>'+esc(x.subject)+' - '+esc(x.day||"")+' '+esc(x.date_label)+(x.exam_type?' ('+esc(x.exam_type)+')':'')+'</span><button class="d" data-delexam="'+esc(x.id)+'">حذف</button></div>'}).join(""):'<div class="adm-msg" style="color:#9fb0cc">لا توجد اختبارات في هذا المجلد.</div>')+
   '</div>';
 }
-function renderExams(){var e=document.getElementById("adm-exsec");if(e)e.innerHTML=examSection()}
+function renderExams(){var e=document.getElementById("adm-exsec");if(e)e.innerHTML=examSection();
+  // populate copy source select
+  var sel=document.getElementById("adm-copysrc");
+  if(sel){
+    var cur=xG+(xT?"|"+xT:"");
+    var opts='';
+    EX.forEach(function(g){
+      if(g.tracks){ Object.keys(g.tracks).forEach(function(t){ opts+='<option value="'+esc(g.id)+'|'+esc(t)+'">'+esc(g.name)+' – '+esc(t)+'</option>'; }); }
+      else { opts+='<option value="'+esc(g.id)+'">'+esc(g.name)+'</option>'; }
+    });
+    sel.innerHTML=opts;
+    // default to first option different from current
+    for(var i=0;i<sel.options.length;i++){ if(sel.options[i].value!==cur){ sel.selectedIndex=i; break; } }
+  }
+}
 async function refreshEx(){ await loadExams(); await refreshAdmin(); renderExams(); }
 function revSection(){
   var L=admData.reviews||[];
@@ -1388,6 +1404,38 @@ box.addEventListener("click",async function(e){
     await refreshEx();
     var sel=document.getElementById("adm-geType"); if(sel) sel.value=et;
     return;
+  }
+  if(t.id==="adm-copyexam"){
+    var g=grp(xG);
+    if(!g||(g.tracks&&!xT)){ xmsg("اختر المجلد الهدف أولًا"); return; }
+    var srcSel=document.getElementById("adm-copysrc");
+    if(!srcSel){ xmsg("تعذر العثور على القائمة"); return; }
+    var srcVal=srcSel.value;
+    var parts=srcVal.split("|");
+    var srcGrade=parts[0], srcTrack=parts[1]||null;
+    if(srcGrade===xG && srcTrack===xT){ xmsg("المصدر والهدف متطابقان"); return; }
+    var srcG=grp(srcGrade);
+    if(!srcG){ xmsg("مجلد غير معروف"); return; }
+    // fetch source exams
+    var q=await sb.from("exams").select("*").eq("grade",srcGrade);
+    if(srcTrack){ q=q.eq("track",srcTrack); }
+    var res=await q;
+    if(res.error){ xmsg("تعذر الجلب: "+res.error.message); return; }
+    var srcExams=res.data||[];
+    if(!srcExams.length){ xmsg("لا توجد اختبارات في المجلد المصدري"); return; }
+    var curTrack=g.tracks?xT:null;
+    var et=document.getElementById("adm-geType")?document.getElementById("adm-geType").value:"امتحانات نهائية";
+    var inserted=0;
+    for(var i=0;i<srcExams.length;i++){
+      var s=srcExams[i];
+      if(s.grade==="__badge__") continue;
+      var payload={subject:s.subject,exam_date:s.exam_date,day:s.day,grade:g.id,track:curTrack,date_label:s.date_label,exam_type:s.exam_type||et};
+      var r2=await sb.from("exams").insert(payload);
+      if(r2.error&&/exam_type|schema cache|column/i.test((r2.error.message||"")+" "+(r2.error.code||""))){ delete payload.exam_type; r2=await sb.from("exams").insert(payload); }
+      if(!r2.error) inserted++;
+    }
+    xmsg("تم نسخ "+inserted+" اختبار ✅");
+    await refreshEx(); return;
   }
   if(t.id==="adm-addexam"){
     var g=grp(xG);
