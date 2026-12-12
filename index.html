@@ -948,7 +948,7 @@ function exRender(){
   var grp3=function(ids){return '<div class="grades">'+EX.filter(function(g){return ids.indexOf(g.id)>-1}).map(btn).join("")+'</div>'};
   $("ex-g").innerHTML='<div class="stage">🏫 الأساسي</div>'+grp3(["e7","e8","e9"])+'<div class="stage">🎓 الثانوي</div>'+grp3(["e1","e2","e3"]);
   var g=EX.filter(function(x){return x.id===exCur})[0],tb=$("ex-t"),etb=$("ex-type"),l=$("ex-list"),rows=null;
-  var typeStyle=function(t){return (t==="امتحانات نهائية"?'background:rgba(220,38,38,.18);border-color:rgba(220,38,38,.55)':'background:rgba(22,163,74,.18);border-color:rgba(22,163,74,.55)')+';font-size:12px;padding:6px 10px;border-radius:8px'};
+  var typeStyle=function(t){return (t==="امتحانات نهائية"?'background:rgba(220,38,38,.22)':'background:rgba(22,163,74,.22)')+';border:none;font-size:11px;padding:3px 8px;border-radius:6px;cursor:pointer'};
   var typeBtns=EXAM_TYPES.map(function(t){return '<button class="gbtn'+(t===exType?' on':'')+'" data-eType="'+t+'" style="'+typeStyle(t)+'">'+t+'</button>'}).join("");
   if(!g){tb.style.display="none";etb.style.display="none";$("ex-title").textContent="جدول الاختبارات";l.innerHTML='<div class="empty">👆 اختر الصف لتظهر لك جداول الاختبارات</div>';return}
   if(g.tracks){
@@ -962,7 +962,7 @@ function exRender(){
   if(rows===null){l.innerHTML='<div class="empty">👆 اختر المسار (علمي أو أدبي) ليظهر الجدول</div>';return}
   if(EXAM_TYPES.indexOf(exType)===-1) exType=EXAM_TYPES[0];
   var filtered=rows.filter(function(r){return (r[4]||"امتحانات نهائية")===exType});
-  $("ex-title").textContent="اختبارات "+g.name+(g.tracks&&exTrk?" – "+exTrk:"")+" – "+exType;
+  $("ex-title").textContent="اختبارات "+g.name+(g.tracks&&exTrk?" – "+exTrk:"");
   if(!filtered.length){l.innerHTML='<div class="empty">🗓 سيُنشر جدول الاختبارات قريبًا</div>';return}
   var d=new Date(),t=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
   l.innerHTML='<div class="tw"><table><tr><th>اليوم</th><th>التاريخ</th><th>المادة</th></tr>'+filtered.map(function(r){return '<tr class="'+(r[0]<t?'past':r[0]===t?'today':'')+'"><td>'+r[1]+'</td><td>'+r[2]+'</td><td>'+r[3]+'</td></tr>'}).join("")+'</table></div>';
