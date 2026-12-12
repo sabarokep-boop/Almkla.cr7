@@ -959,7 +959,7 @@ function exRender(){
   if(rows===null){l.innerHTML='<div class="empty">👆 اختر المسار (علمي أو أدبي) ليظهر الجدول</div>';return}
   // distinct types present in this grade/track
   var types=[]; rows.forEach(function(r){var t=r[4]||"امتحانات نهائية"; if(types.indexOf(t)===-1) types.push(t)});
-  var badgeStyle=function(t){return (t==="امتحانات نهائية"?'background:rgba(220,38,38,.22)':'background:rgba(22,163,74,.22)')+';border:none;font-size:11px;padding:3px 8px;border-radius:6px;margin-right:6px;vertical-align:middle'};
+  var badgeStyle=function(t){return (t==="امتحانات نهائية"?'background:rgba(220,38,38,.22)':'background:rgba(22,163,74,.22)')+';border:none;font-size:13px;padding:4px 10px;border-radius:6px;margin-right:6px;vertical-align:middle'};
   var badges=types.map(function(t){return '<span style="'+badgeStyle(t)+'">'+t+'</span>'}).join("");
   $("ex-title").innerHTML='اختبارات '+esc(g.name)+(g.tracks&&exTrk?' – '+esc(exTrk):'')+(badges?' '+badges:'');
   if(!rows.length){l.innerHTML='<div class="empty">🗓 سيُنشر جدول الاختبارات قريبًا</div>';return}
