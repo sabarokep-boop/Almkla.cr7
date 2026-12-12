@@ -1238,6 +1238,7 @@ function showModal(h){
 }
 function closeModal(){ov.classList.remove("on","min");minimized=false;var b=document.getElementById("adm-open");if(b)b.classList.remove("has-panel");unlockScroll()}
 function msg(t){var m=document.getElementById("adm-msg");if(m)m.textContent=t}
+function xmsg(m){var e=document.getElementById("adm-xmsg");if(e)e.textContent=m}
 
 function loginHTML(){
   return '<h3 style="margin:0 0 8px;color:#f0c35a">دخول المدير</h3>'+
@@ -1267,6 +1268,10 @@ function examSection(){
   var list=examsOf(g.id,g.tracks?xT:null);
   var name=g.name+(g.tracks?' – '+xT:'');
   return h+'<div class="adm-folder"><div class="adm-h" style="margin-top:0">📂 '+esc(name)+'</div>'+
+    '<input id="adm-ed" type="date">'+
+    '<input id="adm-es" placeholder="اسم المادة">'+
+    '<button class="p" id="adm-addexam">➕ إضافة اختبار إلى هذا المجلد</button>'+
+    '<div class="adm-msg" id="adm-xmsg"></div>'+
     (list.length?list.map(function(x){return '<div class="adm-item"><span>'+esc(x.subject)+' - '+esc(x.day||"")+' '+esc(x.date_label)+(x.exam_type?' ('+esc(x.exam_type)+')':'')+'</span><button class="d" data-delexam="'+esc(x.id)+'">حذف</button></div>'}).join(""):'<div class="adm-msg" style="color:#9fb0cc">لا توجد اختبارات في هذا المجلد.</div>')+
   '</div>';
 }
@@ -1379,6 +1384,33 @@ box.addEventListener("click",async function(e){
     await refreshEx();
     var sel=document.getElementById("adm-geType"); if(sel) sel.value=et;
     return;
+  }
+  if(t.id==="adm-addexam"){
+    var g=grp(xG);
+    if(!g||(g.tracks&&!xT)){ xmsg("اختر المجلد أولًا"); return; }
+    var ed=document.getElementById("adm-ed").value, es=document.getElementById("adm-es").value.trim();
+    var et=document.getElementById("adm-geType")?document.getElementById("adm-geType").value:"امتحانات نهائية";
+    if(et==="امتحانات نهائية"){
+      await sb.from("exams").delete().eq("grade","__badge__");
+      var now=new Date();
+      var ed2=now.getFullYear()+"-"+String(now.getMonth()+1).padStart(2,"0")+"-"+String(now.getDate()).padStart(2,"0");
+      var f=fmtDate(ed2);
+      var payload={subject:et,exam_date:ed2,day:f.day,grade:"__badge__",track:null,date_label:f.label,exam_type:et};
+      var r2=await sb.from("exams").insert(payload);
+      if(r2.error&&/exam_type|schema cache|column/i.test((r2.error.message||"")+" "+(r2.error.code||""))){ delete payload.exam_type; r2=await sb.from("exams").insert(payload); }
+      if(r2.error){ xmsg("تعذر الإضافة: "+r2.error.message); return; }
+      xmsg("تم تعيين امتحانات نهائية ✅");
+      await refreshEx(); return;
+    }
+    if(!ed||!es){ xmsg("اكتب اسم المادة والتاريخ"); return; }
+    var f=fmtDate(ed), track=g.tracks?xT:null;
+    var payload={subject:es,exam_date:ed,day:f.day,grade:g.id,track:track,date_label:f.label,exam_type:et};
+    var r2=await sb.from("exams").insert(payload);
+    if(r2.error&&/exam_type|schema cache|column/i.test((r2.error.message||"")+" "+(r2.error.code||""))){
+      delete payload.exam_type; r2=await sb.from("exams").insert(payload);
+    }
+    if(r2.error){ xmsg("تعذر الإضافة: "+r2.error.message); return; }
+    await refreshEx(); return;
   }
   if(t.dataset && t.dataset.delnews){
     if(!confirm("حذف هذا الخبر؟")) return;
