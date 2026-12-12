@@ -1267,7 +1267,6 @@ function examSection(){
   return h+'<div class="adm-folder"><div class="adm-h" style="margin-top:0">📂 '+esc(name)+'</div>'+
     '<input id="adm-ed" type="date">'+
     '<input id="adm-es" placeholder="اسم المادة">'+
-    '<select id="adm-eType"><option>امتحانات نهائية</option><option>شهري أول</option><option>شهري ثاني</option></select>'+
     '<button class="p" id="adm-addexam">➕ إضافة اختبار إلى هذا المجلد</button>'+
     '<div class="adm-msg" id="adm-xmsg"></div>'+
     (list.length?list.map(function(x){return '<div class="adm-item"><span>'+esc(x.subject)+' - '+esc(x.day||"")+' '+esc(x.date_label)+(x.exam_type?' ('+esc(x.exam_type)+')':'')+'</span><button class="d" data-delexam="'+esc(x.id)+'">حذف</button></div>'}).join(""):'<div class="adm-msg" style="color:#9fb0cc">لا توجد اختبارات في هذا المجلد.</div>')+
@@ -1329,6 +1328,22 @@ async function openAdmin(){
 async function refreshAll(){ await loadNews(); await loadExams(); await refreshAdmin(); showModal(panelHTML()); }
 
 document.getElementById("adm-open").addEventListener("click",function(){admPing();openAdmin()});
+box.addEventListener("change",async function(e){
+  if(!e.target||e.target.id!=="adm-geType") return;
+  var et=e.target.value;
+  if(et==="امتحانات نهائية"){
+    await sb.from("exams").delete().eq("grade","__badge__");
+    var now=new Date();
+    var ed=now.getFullYear()+"-"+String(now.getMonth()+1).padStart(2,"0")+"-"+String(now.getDate()).padStart(2,"0");
+    var f=fmtDate(ed);
+    var payload={subject:et,exam_date:ed,day:f.day,grade:"__badge__",track:null,date_label:f.label,exam_type:et};
+    var r=await sb.from("exams").insert(payload);
+    if(r.error&&/exam_type|schema cache|column/i.test((r.error.message||"")+" "+(r.error.code||""))){ delete payload.exam_type; await sb.from("exams").insert(payload); }
+  } else {
+    await sb.from("exams").delete().eq("grade","__badge__");
+  }
+  await refreshEx();
+});
 ov.addEventListener("click",function(e){ if(e.target===ov) closeModal(); });
 box.addEventListener("click",async function(e){
   var t=e.target;
@@ -1386,7 +1401,7 @@ box.addEventListener("click",async function(e){
     var g=grp(xG);
     if(!g||(g.tracks&&!xT)){ xmsg("اختر المجلد أولًا"); return; }
     var ed=document.getElementById("adm-ed").value, es=document.getElementById("adm-es").value.trim();
-    var et=document.getElementById("adm-eType")?document.getElementById("adm-eType").value:"امتحانات نهائية";
+    var et=document.getElementById("adm-geType")?document.getElementById("adm-geType").value:"امتحانات نهائية";
     if(et==="امتحانات نهائية"){
       await sb.from("exams").delete().eq("grade","__badge__");
       var now=new Date();
