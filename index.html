@@ -957,12 +957,14 @@ function exRender(){
   }
   etb.style.display="none";
   if(rows===null){l.innerHTML='<div class="empty">👆 اختر المسار (علمي أو أدبي) ليظهر الجدول</div>';return}
-  // distinct types present in this grade/track, plus global badge types
-  var types=[]; rows.forEach(function(r){var t=r[4]||"امتحانات نهائية"; if(types.indexOf(t)===-1) types.push(t)});
-  (window.badgeTypes||[]).forEach(function(t){if(types.indexOf(t)===-1) types.push(t)});
-  var badgeStyle=function(t){return (t==="امتحانات نهائية"?'background:rgba(220,38,38,.22)':'background:rgba(22,163,74,.22)')+';border:none;font-size:13px;padding:4px 10px;border-radius:6px;margin-right:6px;vertical-align:middle'};
-  var badges=types.map(function(t){return '<span style="'+badgeStyle(t)+'">'+t+'</span>'}).join("");
-  $("ex-title").innerHTML='اختبارات '+esc(g.name)+(g.tracks&&exTrk?' – '+esc(exTrk):'')+(badges?' '+badges:'');
+  // single badge = selected exam period
+  var badgeHtml='';
+  if(window.badgeType){
+    var bt=window.badgeType;
+    var bs=(bt==="امتحانات نهائية"?'background:rgba(220,38,38,.22)':'background:rgba(22,163,74,.22)')+';border:none;font-size:13px;padding:4px 10px;border-radius:6px;margin-right:6px;vertical-align:middle';
+    badgeHtml=' <span style="'+bs+'">'+esc(bt)+'</span>';
+  }
+  $("ex-title").innerHTML='اختبارات '+esc(g.name)+(g.tracks&&exTrk?' – '+esc(exTrk):'')+badgeHtml;
   if(!rows.length){l.innerHTML='<div class="empty">🗓 سيُنشر جدول الاختبارات قريبًا</div>';return}
   var d=new Date(),t=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
   l.innerHTML='<div class="tw"><table><tr><th>اليوم</th><th>التاريخ</th><th>المادة</th></tr>'+rows.map(function(r){return '<tr class="'+(r[0]<t?'past':r[0]===t?'today':'')+'"><td>'+r[1]+'</td><td>'+r[2]+'</td><td>'+r[3]+'</td></tr>'}).join("")+'</table></div>';
@@ -1059,10 +1061,10 @@ async function loadExams(){
     if(g.tracks){ Object.keys(g.tracks).forEach(function(t){ g.tracks[t]=mine.filter(function(x){return x.track===t}).map(row) }); }
     else { g.rows=mine.map(row); }
   });
-  // badge rows (final exams indicator) are not tied to a grade
+  // badge row (selected exam period) is not tied to a grade
   var badgeRows=r.data.filter(function(x){return x.grade==="__badge__"});
-  window.badgeTypes=[];
-  badgeRows.forEach(function(x){var t=x.exam_type; if(!t||t==="امتحانات") t="امتحانات نهائية"; if(window.badgeTypes.indexOf(t)===-1) window.badgeTypes.push(t)});
+  window.badgeType=null;
+  if(badgeRows.length){ var t=badgeRows[0].exam_type; if(!t||t==="امتحانات") t="امتحانات نهائية"; window.badgeType=t; }
   if(typeof exRender==="function") exRender();
 }
 
