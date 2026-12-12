@@ -938,17 +938,7 @@ var EX=[
  {id:"e9",name:"الصف التاسع",rows:[]},
  {id:"e1",name:"الأول الثانوي",rows:[]},
  {id:"e2",name:"الثاني الثانوي",tracks:{"علمي":[],"أدبي":[]}},
- {id:"e3",name:"الثالث الثانوي",tracks:{"علمي":[
-   ["2026-11-15","الأحد","15 نوفمبر","القرآن الكريم"],
-   ["2026-11-16","الاثنين","16 نوفمبر","العلوم الإسلامية"],
-   ["2026-11-17","الثلاثاء","17 نوفمبر","اللغة العربية"],
-   ["2026-11-18","الأربعاء","18 نوفمبر","اللغة الإنجليزية"],
-   ["2026-11-19","الخميس","19 نوفمبر","الأحياء"],
-   ["2026-11-22","الأحد","22 نوفمبر","الرياضيات"],
-   ["2026-11-23","الاثنين","23 نوفمبر","الكيمياء"],
-   ["2026-11-24","الثلاثاء","24 نوفمبر","الفيزياء"],
-   ["2026-11-25","الأربعاء","25 نوفمبر","الحاسوب"]
- ],"أدبي":[]}}
+ {id:"e3",name:"الثالث الثانوي",tracks:{"علمي":[],"أدبي":[]}}
 ];
 var exCur=null,exTrk=null,exType="امتحانات نهائية";
 var EXAM_TYPES=["امتحانات نهائية","شهري أول","شهري ثاني"];
@@ -958,7 +948,7 @@ function exRender(){
   var grp3=function(ids){return '<div class="grades">'+EX.filter(function(g){return ids.indexOf(g.id)>-1}).map(btn).join("")+'</div>'};
   $("ex-g").innerHTML='<div class="stage">🏫 الأساسي</div>'+grp3(["e7","e8","e9"])+'<div class="stage">🎓 الثانوي</div>'+grp3(["e1","e2","e3"]);
   var g=EX.filter(function(x){return x.id===exCur})[0],tb=$("ex-t"),etb=$("ex-type"),l=$("ex-list"),rows=null;
-  var typeStyle=function(t){return t==="امتحانات نهائية"?'background:rgba(220,38,38,.18);border-color:rgba(220,38,38,.55)':'background:rgba(22,163,74,.18);border-color:rgba(22,163,74,.55)'};
+  var typeStyle=function(t){return (t==="امتحانات نهائية"?'background:rgba(220,38,38,.18);border-color:rgba(220,38,38,.55)':'background:rgba(22,163,74,.18);border-color:rgba(22,163,74,.55)')+';font-size:12px;padding:6px 10px;border-radius:8px'};
   var typeBtns=EXAM_TYPES.map(function(t){return '<button class="gbtn'+(t===exType?' on':'')+'" data-eType="'+t+'" style="'+typeStyle(t)+'">'+t+'</button>'}).join("");
   if(!g){tb.style.display="none";etb.style.display="none";$("ex-title").textContent="جدول الاختبارات";l.innerHTML='<div class="empty">👆 اختر الصف لتظهر لك جداول الاختبارات</div>';return}
   if(g.tracks){
