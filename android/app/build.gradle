@@ -1,4 +1,12 @@
 plugins { id 'com.android.application' }
+
+// Signing data lives outside the repository. See android/keystore.properties.
+def keystoreProps = new Properties()
+def keystorePropsFile = rootProject.file('keystore.properties')
+if (keystorePropsFile.exists()) {
+    keystorePropsFile.withInputStream { keystoreProps.load(it) }
+}
+
 android {
     namespace 'com.sabarokep.almkla'
     compileSdk 34
@@ -10,23 +18,36 @@ android {
         versionName "1.2.1"
     }
     signingConfigs {
-        fixed {
-            storeFile file('../almkla.keystore')
-            storePassword 'almkla2026'
-            keyAlias 'androiddebugkey'
-            keyPassword 'almkla2026'
+        release {
+            if (keystorePropsFile.exists()) {
+                storeFile file(keystoreProps.getProperty('storeFile', '../almkla.keystore'))
+                storePassword keystoreProps.getProperty('storePassword')
+                keyAlias keystoreProps.getProperty('keyAlias')
+                keyPassword keystoreProps.getProperty('keyPassword')
+            }
         }
     }
     buildTypes {
         release {
             minifyEnabled false
-            signingConfig signingConfigs.fixed
+            if (keystorePropsFile.exists()) {
+                signingConfig signingConfigs.release
+            }
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
-        debug { signingConfig signingConfigs.fixed }
+        debug { }
     }
     compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
 }
+
+// Stop a release build early with a clear message when the key file is missing.
+gradle.taskGraph.whenReady { graph ->
+    def wantsRelease = graph.allTasks.any { it.name.toLowerCase().contains('release') }
+    if (wantsRelease && !keystorePropsFile.exists()) {
+        throw new GradleException('Missing android/keystore.properties. Create it with storeFile, storePassword, keyAlias, keyPassword.')
+    }
+}
+
 dependencies {
     implementation 'androidx.appcompat:appcompat:1.7.0'
     implementation 'androidx.webkit:webkit:1.11.0'
