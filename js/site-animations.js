@@ -3,7 +3,7 @@
  * ملف واحد مستقل، لا يحتاج أي مكتبة، ولا يعدّل كودك.
  *
  * طريقة التركيب: ضع هذا الملف بجانب index.html ثم أضف قبيل </body> هذا السطر:
- *   <script src="saba-effects.js" defer></script>
+ *   <script src="site-animations.js" defer></script>
  */
 (function () {
   "use strict";

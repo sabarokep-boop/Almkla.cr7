@@ -4,7 +4,7 @@ const PRECACHE = [
   './index.html',
   './manifest.json',
   './images/favicon-96.png',
-  './js/saba-effects.js'
+  './js/site-animations.js'
 ];
 
 self.addEventListener('install', function (e) {
