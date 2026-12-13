@@ -83,20 +83,6 @@
     "@keyframes sfx-chip{from{opacity:0;transform:translateY(10px) scale(.96)}to{opacity:1;transform:none}}",
     ".sfx-chip{animation:sfx-chip .45s cubic-bezier(.2,.7,.3,1) both}",
 
-    /* زر العودة للأعلى */
-    "#sfx-top{position:fixed;left:14px;bottom:16px;width:48px;height:48px;padding:0;border:0;z-index:9997;" +
-      "border-radius:50%;cursor:pointer;display:grid;place-items:center;color:var(--brand,#1d3f9e);" +
-      "background:var(--card,#fff);box-shadow:0 10px 26px -10px rgba(10,22,54,.55);" +
-      "opacity:0;transform:translateY(14px) scale(.9);pointer-events:none;" +
-      "transition:opacity .3s ease,transform .3s ease}",
-    "#sfx-top.is-on{opacity:1;transform:none;pointer-events:auto}",
-    "#sfx-top:active{transform:scale(.94)}",
-    "#sfx-top svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}",
-    "#sfx-top svg circle{fill:none;stroke-width:2.5}",
-    "#sfx-top .sfx-ring{stroke:var(--brand2,#ff9f1c);stroke-linecap:round;transition:stroke-dashoffset .15s linear}",
-    "#sfx-top .sfx-track{stroke:var(--line,#dde3f2)}",
-    "#sfx-top .sfx-arw{position:relative;font-size:20px;line-height:1}",
-
     /* كانفاس الاحتفال */
     "#sfx-conf{position:fixed;inset:0;width:100%;height:100%;z-index:9996;pointer-events:none}",
 
@@ -115,29 +101,11 @@
   (document.head || document.documentElement).appendChild(st);
 
   /* =========================================================
-     2) شريط التقدم + ظل الهيدر + زر العودة للأعلى
+     2) شريط التقدم + ظل الهيدر
      ========================================================= */
   var bar = document.createElement("div");
   bar.id = "sfx-bar";
   document.body.appendChild(bar);
-
-  var topBtn = document.createElement("button");
-  topBtn.id = "sfx-top";
-  topBtn.type = "button";
-  topBtn.setAttribute("aria-label", "العودة إلى أعلى الصفحة");
-  topBtn.innerHTML =
-    '<svg viewBox="0 0 48 48" aria-hidden="true">' +
-    '<circle class="sfx-track" cx="24" cy="24" r="21"></circle>' +
-    '<circle class="sfx-ring" cx="24" cy="24" r="21" stroke-dasharray="132" stroke-dashoffset="132"></circle>' +
-    "</svg><span class=\"sfx-arw\">↑</span>";
-  document.body.appendChild(topBtn);
-  var ring = topBtn.querySelector(".sfx-ring");
-  var track = topBtn.querySelector(".sfx-track");
-  track.setAttribute("stroke-dasharray", "132");
-
-  topBtn.addEventListener("click", function () {
-    window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
-  });
 
   /* =========================================================
      3) الكشف عند التمرير + عدّادات الأرقام
@@ -224,8 +192,6 @@
 
     bar.style.transform = "scaleX(" + p.toFixed(4) + ")";
     document.body.classList.toggle("sfx-scrolled", y > 10);
-    topBtn.classList.toggle("is-on", y > 520);
-    ring.setAttribute("stroke-dashoffset", String(132 - 132 * p));
 
     /* بارالاكس خفيف لخلفية الواجهة */
     if (hero && !reduce && fine) {
