@@ -3,8 +3,8 @@ const PRECACHE = [
   './',
   './index.html',
   './manifest.json',
-  './images/favicon-96.png',
-  './js/site-animations.js'
+  './صور-الموقع/favicon-96.png',
+  './برمجة-الموقع/حركة-الموقع.js'
 ];
 
 self.addEventListener('install', function (e) {

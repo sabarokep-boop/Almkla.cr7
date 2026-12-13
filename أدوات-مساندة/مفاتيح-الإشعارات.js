@@ -1,6 +1,6 @@
-// Run: node scripts/generate-vapid.js
+// Run: node أدوات-مساندة/مفاتيح-الإشعارات.js
 // Then set VAPID_PUBLIC_KEY and VAPID_PRIVATE_KEY as Supabase secrets,
-// and put the public key into js/push.js (VAPID_PUBLIC_KEY).
+// and put the public key into برمجة-الموقع/الإشعارات.js (VAPID_PUBLIC_KEY).
 const crypto = require('crypto');
 const kp = crypto.generateKeyPairSync('ec', { namedCurve: 'prime256v1' });
 const pubJwk = kp.publicKey.export({ format: 'jwk' });
