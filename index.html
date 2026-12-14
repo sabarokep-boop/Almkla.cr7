@@ -177,6 +177,8 @@ nav{min-width:0}
 .fab{animation:glow2 2.5s 2s infinite}
 #bar{position:fixed;top:0;right:0;height:3px;width:0;background:var(--brand2);z-index:100;transition:width .1s}
 header{transition:box-shadow .3s}
+header,.page{transition:opacity .18s ease,transform .18s ease}
+body.lang-sw header,body.lang-sw .page{opacity:0;transform:translateX(-10px)}
 header.sc{box-shadow:0 6px 20px rgba(0,0,0,.14)}
 .btn,.cta,.gbtn,.quick a,.stat,.card,.book{position:relative;overflow:hidden}
 .btn,.cta,.quick a,.fab,.step{transition:transform .15s,background .2s,box-shadow .2s,border-color .2s}
@@ -1611,7 +1613,7 @@ if (navigator.userAgent.indexOf("AlmklaApp") !== -1) {
   document.querySelectorAll('[data-i18n-ph]').forEach(function(e){ arPh[e.getAttribute('data-i18n-ph')] = e.placeholder; });
   var btn = document.getElementById('langToggle');
   var lang = localStorage.getItem('lang') || 'ar';
-  function apply(l){
+  function doApply(l){
     lang = l; window.__isEn = (l === 'en');
     document.documentElement.lang = l;
     document.documentElement.dir = l === 'ar' ? 'rtl' : 'ltr';
@@ -1632,8 +1634,16 @@ if (navigator.userAgent.indexOf("AlmklaApp") !== -1) {
     if (typeof exRender === 'function') try { exRender(); } catch(e){}
     if (typeof window.rvRender === 'function') try { window.rvRender(); } catch(e){}
   }
-  if (btn) btn.addEventListener('click', function(){ apply(lang === 'ar' ? 'en' : 'ar'); });
-  apply(lang);
+  function apply(l, animate){
+    if (animate) {
+      document.body.classList.add('lang-sw');
+      setTimeout(function(){ doApply(l); requestAnimationFrame(function(){ document.body.classList.remove('lang-sw'); }); }, 180);
+    } else {
+      doApply(l);
+    }
+  }
+  if (btn) btn.addEventListener('click', function(){ apply(lang === 'ar' ? 'en' : 'ar', true); });
+  apply(lang, false);
 })();
 </script>
 </body>
