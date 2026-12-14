@@ -154,11 +154,19 @@ nav{min-width:0}
 @keyframes glow{0%{box-shadow:0 0 0 0 rgba(255,159,28,.55)}100%{box-shadow:0 0 0 16px rgba(255,159,28,0)}}
 @keyframes glow2{0%{box-shadow:0 0 0 0 rgba(37,211,102,.55)}100%{box-shadow:0 0 0 18px rgba(37,211,102,0)}}
 @keyframes rip{to{transform:scale(2.6);opacity:0}}
-#splash{position:fixed;inset:0;z-index:99;background:linear-gradient(135deg,#1d3f9e,#0e1f4d);display:grid;place-items:center;color:#fff;text-align:center;animation:spOut .6s 1.5s forwards}
-#splash .sp-i{font-size:64px;animation:pop .8s backwards}
-#splash b{display:block;font-size:26px;margin-top:6px;animation:up .8s .2s backwards}
-#splash i{display:block;width:120px;height:4px;margin:14px auto 0;border-radius:4px;background:rgba(255,255,255,.25);position:relative;overflow:hidden}
+#splash{position:fixed;inset:0;z-index:99;background:linear-gradient(135deg,#1d3f9e,#0e1f4d);display:grid;place-items:center;color:#fff;text-align:center;will-change:opacity;animation:splashFade .6s 1.45s ease-in forwards}
+#splash .sp-i{width:110px;height:110px;margin:auto;border-radius:50%;overflow:hidden;will-change:transform,opacity;animation:splashZoom .9s cubic-bezier(.2,.9,.3,1) forwards,splashRise .6s 1s ease-in forwards}
+#splash .sp-i img{width:100%;height:100%;object-fit:cover;display:block}
+#splash b{display:block;font-size:26px;margin-top:14px;opacity:0;will-change:transform,opacity;animation:splashTitle .6s .5s ease-out forwards}
+#splash i{display:block;width:120px;height:4px;margin:14px auto 0;border-radius:4px;background:rgba(255,255,255,.25);position:relative;overflow:hidden;opacity:0;will-change:opacity;animation:splashBar .4s .75s ease-out forwards}
 #splash i::after{content:"";position:absolute;top:0;bottom:0;right:0;width:40%;background:var(--brand2);border-radius:4px;animation:ld 1.2s ease-in-out infinite}
+.page{will-change:transform,opacity;animation:pageRise .8s 1.25s cubic-bezier(.2,.9,.3,1) both}
+@keyframes splashZoom{0%{transform:scale(.32);opacity:0}55%{transform:scale(1.08);opacity:1}100%{transform:scale(1);opacity:1}}
+@keyframes splashTitle{0%{transform:translateY(14px);opacity:0}100%{transform:translateY(0);opacity:1}}
+@keyframes splashBar{0%{opacity:0}100%{opacity:1}}
+@keyframes splashRise{0%{transform:scale(1) translateY(0);opacity:1}100%{transform:scale(.78) translateY(-160px);opacity:0}}
+@keyframes splashFade{0%{opacity:1}100%{opacity:0;visibility:hidden;pointer-events:none}}
+@keyframes pageRise{0%{transform:translateY(80px);opacity:0}100%{transform:translateY(0);opacity:1}}
 .hero .tag{animation:up .7s 1.2s backwards}
 .hero h1{animation:up .7s 1.3s backwards}
 .hero p{animation:up .7s 1.4s backwards}
@@ -459,7 +467,7 @@ html.warm .rv{opacity:1!important;transform:none!important;transition:none!impor
   </div>
 </div></header>
 
-<div class="hero" id="top"><div class="wrap">
+<div class="page"><div class="hero" id="top"><div class="wrap">
   <div class="txt">
     <span class="tag">أساسي وثانوي</span>
     <h1><em>مجمع سبأ روكب للبنين</em></h1>
@@ -578,8 +586,9 @@ html.warm .rv{opacity:1!important;transform:none!important;transition:none!impor
   </section>
 </div>
 
-<a class="fab" id="fab" href="#register" aria-label="تواصل معنا">💬</a>
 <footer><div class="wrap"><button class="btn" id="share-site" type="button">🔗 شارك الموقع</button><br>© 2026 مجمع سبأ روكب للبنين<br>حقوق الطبع محفوظة: محمد سرور بامزعب</div></footer>
+</div>
+<a class="fab" id="fab" href="#register" aria-label="تواصل معنا">💬</a>
 
 <script>
 /* ===== بيانات الصفوف والكتب =====
