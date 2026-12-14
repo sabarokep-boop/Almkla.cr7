@@ -177,8 +177,9 @@ nav{min-width:0}
 .fab{animation:glow2 2.5s 2s infinite}
 #bar{position:fixed;top:0;right:0;height:3px;width:0;background:var(--brand2);z-index:100;transition:width .1s}
 header{transition:box-shadow .3s}
-[data-i18n],[data-i18n-ph],h1,h2,h3,h4,h5,h6,p,a,button,td,th,li,.stage,.gbtn,.step,.rvw-avg,.rvw-cnt,.news h3,.news p,.ptitle,.sumbox h3{transition:opacity .12s ease}
-body.lang-sw [data-i18n],body.lang-sw [data-i18n-ph],body.lang-sw h1,body.lang-sw h2,body.lang-sw h3,body.lang-sw h4,body.lang-sw h5,body.lang-sw h6,body.lang-sw p,body.lang-sw a,body.lang-sw button,body.lang-sw td,body.lang-sw th,body.lang-sw li,body.lang-sw .stage,body.lang-sw .gbtn,body.lang-sw .step,body.lang-sw .rvw-avg,body.lang-sw .rvw-cnt,body.lang-sw .news h3,body.lang-sw .news p,body.lang-sw .ptitle,body.lang-sw .sumbox h3{opacity:0}
+@keyframes langSwap{0%{opacity:1;transform:translateX(0)}45%{opacity:0;transform:translateX(-14px)}55%{opacity:0;transform:translateX(14px)}100%{opacity:1;transform:translateX(0)}}
+[data-i18n],[data-i18n-ph]{will-change:transform,opacity}
+body.lang-sw [data-i18n],body.lang-sw [data-i18n-ph]{animation:langSwap .3s ease forwards}
 header.sc{box-shadow:0 6px 20px rgba(0,0,0,.14)}
 .btn,.cta,.gbtn,.quick a,.stat,.card,.book{position:relative;overflow:hidden}
 .btn,.cta,.quick a,.fab,.step{transition:transform .15s,background .2s,box-shadow .2s,border-color .2s}
@@ -1637,7 +1638,8 @@ if (navigator.userAgent.indexOf("AlmklaApp") !== -1) {
   function apply(l, animate){
     if (animate) {
       document.body.classList.add('lang-sw');
-      setTimeout(function(){ doApply(l); requestAnimationFrame(function(){ document.body.classList.remove('lang-sw'); }); }, 120);
+      setTimeout(function(){ doApply(l); }, 150);
+      setTimeout(function(){ document.body.classList.remove('lang-sw'); }, 320);
     } else {
       doApply(l);
     }
