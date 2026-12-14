@@ -368,6 +368,13 @@ html.warm .rv{opacity:1!important;transform:none!important;transition:none!impor
 .rvw-item .top .stars{font-size:15px;flex:none}
 .rvw-item .mine-row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:10px}
 .rvw-badge{font-size:12px;color:var(--brand);background:var(--soft);padding:2px 10px;border-radius:999px}
+.rvw-reply{margin:8px 0 0 0;padding:10px 12px;border-right:3px solid #f59e0b;background:rgba(245,158,11,.08);border-radius:8px}
+.rvw-reply-badge{display:inline-block;font-size:12px;font-weight:700;color:#92400e;background:#fef3c7;padding:2px 10px;border-radius:999px;margin-bottom:4px}
+.rvw-reply p{margin:4px 0 2px;font-size:14px;line-height:1.6}
+.rvw-reply small{font-size:11px;color:var(--muted)}
+.rvw-reply-box{margin-top:8px;display:flex;flex-direction:column;gap:6px}
+.rvw-reply-in{width:100%;box-sizing:border-box;padding:8px;border:1px solid var(--border);border-radius:8px;font-family:inherit;font-size:13px;resize:vertical;min-height:52px}
+.rvw-reply-send{align-self:flex-end;padding:6px 14px;border:none;border-radius:8px;background:var(--brand);color:#fff;font-weight:700;cursor:pointer;font-family:inherit}
 .rvw-del{border:0;background:none;color:#d6336c;font:inherit;font-size:13px;cursor:pointer;padding:6px 8px;border-radius:8px;-webkit-tap-highlight-color:transparent}
 .rvw-del:disabled{opacity:.5}
 .rvw-item p{margin:6px 0 0;color:var(--ink);font-size:15px;line-height:1.7;overflow-wrap:anywhere}
@@ -1103,6 +1110,8 @@ function rvBad(s){
 function rvStars(v){return '<span class="stars" style="--w:'+Math.max(0,Math.min(100,v/RV_N*100)).toFixed(1)+'%" role="img" aria-label="'+(+v).toFixed(1)+' من '+RV_N+'">★★★★★★<i>★★★★★★</i></span>'}
 function rvDate(iso){var d=new Date(iso);return isNaN(d)?"":d.getDate()+" "+MONTHS[d.getMonth()]+" "+d.getFullYear()}
 function rvMsg(t,k){var m=document.getElementById("rv-msg");if(m){m.textContent=t;m.className="rvw-msg"+(k?" "+k:"")}}
+window.RV_ADMIN=false;
+async function rvCheckAdmin(){try{var s=await sb.auth.getSession();var em=(s&&s.data&&s.data.session&&s.data.session.user&&s.data.session.user.email)||'';window.RV_ADMIN=(em.toLowerCase()==='sabarokep@gmail.com')}catch(e){window.RV_ADMIN=false}rvRender()}
 function rvMine(){try{return JSON.parse(localStorage.getItem("rv_mine")||"[]")}catch(e){return[]}}
 function rvMineSave(a){try{localStorage.setItem("rv_mine",JSON.stringify(a.slice(-40)))}catch(e){}}
 function rvNewToken(){try{if(window.crypto&&crypto.randomUUID)return crypto.randomUUID()}catch(e){}var s="";for(var i=0;i<32;i++)s+=Math.floor(Math.random()*16).toString(16);return s}
@@ -1116,16 +1125,24 @@ function rvRender(){
   document.getElementById("rv-cnt").textContent=n?(n+" تقييم"):"كن أول من يقيّم المجمع";
   document.getElementById("rv-list").innerHTML=rvAll.slice(0,rvShown).map(function(x,i){
     var nm=String(x.name||"زائر"),ch=Array.from(nm.trim())[0]||"ز",own=!!mine[x.id];
+    var reps=(x.review_replies||[]).map(function(rp){
+      return '<div class="rvw-reply"><span class="rvw-reply-badge">المبدع</span><p>'+esc(rp.body)+'</p><small>'+esc(rvDate(rp.created_at))+'</small></div>';
+    }).join("");
+    var replyForm = (window.RV_ADMIN===true) ?
+      '<div class="rvw-reply-box"><textarea class="rvw-reply-in" data-reply="'+esc(x.id)+'" placeholder="ردك على التقييم…" rows="2"></textarea><button type="button" class="rvw-reply-send" data-replysend="'+esc(x.id)+'">إرسال الرد</button></div>' : '';
     return '<div class="rvw-item'+(x.id===rvNew?' new':'')+(own?' mine':'')+'" style="animation-delay:'+Math.min(i,6)*50+'ms">'+
       '<div class="top"><span class="av" style="--h:'+rvHue(nm)+'">'+esc(ch)+'</span><div class="who"><b>'+esc(nm)+'</b><small>'+esc(rvDate(x.created_at))+'</small></div>'+rvStars(x.stars)+'</div>'+
       (x.comment?'<p>'+esc(x.comment)+'</p>':'')+
+      reps+
       (own?'<div class="mine-row"><span class="rvw-badge">تقييمك</span><button type="button" class="rvw-del" data-del="'+esc(x.id)+'">🗑️ حذف تعليقي</button></div>':'')+
+      replyForm+
     '</div>';
   }).join("")||'<div class="empty">لا توجد تقييمات بعد — كن أول من يشاركنا رأيه.</div>';
   document.getElementById("rv-more").hidden=rvAll.length<=rvShown;
 }
 async function loadReviews(){
-  var r=await sb.from("reviews").select("id,name,stars,comment,created_at").order("created_at",{ascending:false}).limit(200);
+  var r=await sb.from("reviews").select("id,name,stars,comment,created_at,review_replies(id,body,created_at,author_email)").order("created_at",{ascending:false}).limit(200);
+  if(r.error){ r=await sb.from("reviews").select("id,name,stars,comment,created_at").order("created_at",{ascending:false}).limit(200); }
   if(r.error||!r.data){
     document.getElementById("rv-cnt").textContent="التقييمات غير متاحة حاليًا";
     document.getElementById("rv-list").innerHTML='';
@@ -1191,16 +1208,30 @@ async function loadReviews(){
     rvMineSave(rvMine().filter(function(x){return +x.id!==id}));
     await loadReviews(); rvToast("تم حذف تعليقك ✅");
   });
+  document.getElementById("rv-list").addEventListener("click",async function(e){
+    var b=e.target.closest(".rvw-reply-send"); if(!b) return;
+    var id=+b.dataset.replysend;
+    var ta=document.querySelector('.rvw-reply-in[data-reply="'+id+'"]');
+    var text=ta?ta.value.trim().slice(0,500):"";
+    if(!text){rvToast("اكتب ردًا أولًا");return;}
+    b.disabled=true;
+    var r=await sb.rpc("add_review_reply",{p_review_id:id,p_body:text});
+    b.disabled=false;
+    if(r.error){rvToast("تعذّر إرسال الرد: "+(r.error.message||""));return;}
+    if(ta) ta.value="";
+    await loadReviews(); rvToast("تم إرسال الرد ✅");
+  });
   /* يحدّث التقييمات تلقائيًا كل 90 ثانية (فقط إذا تغيّرت) */
   setInterval(async function(){
     if(document.hidden) return;
-    var r=await sb.from("reviews").select("id,name,stars,comment,created_at").order("created_at",{ascending:false}).limit(200);
+    var r=await sb.from("reviews").select("id,name,stars,comment,created_at,review_replies(id,body,created_at,author_email)").order("created_at",{ascending:false}).limit(200);
+    if(r.error){ r=await sb.from("reviews").select("id,name,stars,comment,created_at").order("created_at",{ascending:false}).limit(200); }
     if(r.error||!r.data) return;
     var sig=function(a){return a.length+":"+(a[0]?a[0].id:0)};
     if(sig(r.data)!==sig(rvAll)){rvAll=r.data;rvRender()}
   },90000);
 })();
-loadNews(); loadExams(); loadReviews();
+loadNews(); loadExams(); loadReviews(); rvCheckAdmin();
 
 /* ---------- admin: login and editing ---------- */
 var ov=document.getElementById("adm-ov"), box=document.getElementById("adm-box");
@@ -1208,7 +1239,7 @@ var admData={news:[],exams:[],reviews:[]};
 async function refreshAdmin(){
   var n=await sb.from("news").select("*").order("created_at",{ascending:false});
   var e=await sb.from("exams").select("*").order("exam_date",{ascending:true});
-  var rr=await sb.from("reviews").select("id,name,stars,comment,created_at").order("created_at",{ascending:false}).limit(100);
+  var rr=await sb.from("reviews").select("id,name,stars,comment,created_at,review_replies(id,body,created_at,author_email)").order("created_at",{ascending:false}).limit(100);
   admData.news=n.data||[]; admData.exams=e.data||[]; admData.reviews=rr.data||[];
 }
 var minimized=false,locked=false,lockY=0;
@@ -1374,9 +1405,9 @@ box.addEventListener("click",async function(e){
     var em=document.getElementById("adm-em").value.trim(), pw=document.getElementById("adm-pw").value;
     var r=await sb.auth.signInWithPassword({email:em,password:pw});
     if(r.error){ msg("البيانات غير صحيحة"); return; }
-    await refreshAdmin(); showModal(panelHTML()); return;
+    await refreshAdmin(); rvCheckAdmin(); showModal(panelHTML()); return;
   }
-  if(t.id==="adm-logout"){ await sb.auth.signOut(); closeModal(); return; }
+  if(t.id==="adm-logout"){ await sb.auth.signOut(); window.RV_ADMIN=false; rvRender(); closeModal(); return; }
   if(t.id==="adm-addnews"){
     var title=document.getElementById("adm-nt").value.trim(), body=document.getElementById("adm-nb").value.trim();
     if(!title){ msg("اكتب عنوان الخبر"); return; }
