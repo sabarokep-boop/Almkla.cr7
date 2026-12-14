@@ -176,7 +176,7 @@ nav{min-width:0}
 .hero svg{animation:fade .9s 1.4s backwards}
 .fab{animation:glow2 2.5s 2s infinite}
 #bar{position:fixed;top:0;right:0;height:3px;width:0;background:var(--brand2);z-index:100;transition:width .1s}
-header{transition:box-shadow .3s}
+header{transition:box-shadow .3s,transform .3s ease}
 @keyframes langSwap{0%{opacity:1;transform:translateX(0)}40%{opacity:0;transform:translateX(-8px)}60%{opacity:0;transform:translateX(8px)}100%{opacity:1;transform:translateX(0)}}
 [data-i18n],[data-i18n-ph]{will-change:transform,opacity}
 body.lang-sw [data-i18n],body.lang-sw [data-i18n-ph]{animation:langSwap .6s ease-in-out forwards}
