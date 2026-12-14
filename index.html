@@ -103,9 +103,17 @@ h2{font-size:28px;margin:0 0 6px;color:var(--brand)}
 .gbtn-sum{background:var(--brand2);border-color:var(--brand2);color:#1c1405}
 .gbtn-sum small{color:#3a2a05}
 /* انقسام من الوسط */
-.splitL{transform-origin:right center;animation:splitGrow .38s cubic-bezier(.2,1.2,.3,1) backwards}
-.splitR{transform-origin:left center;animation:splitGrow .38s cubic-bezier(.2,1.2,.3,1) backwards}
-@keyframes splitGrow{0%{transform:scaleX(0);opacity:0}100%{transform:scaleX(1);opacity:1}}
+.splitL{transform-origin:right center;animation:splitGrowL .55s cubic-bezier(.2,1.2,.3,1) backwards}
+.splitR{transform-origin:left center;animation:splitGrowR .55s cubic-bezier(.2,1.2,.3,1) backwards}
+@keyframes splitGrowL{0%{transform:scaleX(0) rotate(0deg);opacity:0}100%{transform:scaleX(1) rotate(-12deg);opacity:1}}
+@keyframes splitGrowR{0%{transform:scaleX(0) rotate(0deg);opacity:0}100%{transform:scaleX(1) rotate(12deg);opacity:1}}
+/* حبل يربط المربعين */
+.splitWrap{position:relative}
+.rope{position:absolute;left:50%;top:8%;bottom:8%;width:3px;background:linear-gradient(180deg,#8b5a2b,#c9a227,#8b5a2b);transform:translateX(-50%);border-radius:2px;box-shadow:0 0 6px rgba(139,90,43,.6);animation:ropeSway 1.6s ease-in-out infinite;transform-origin:top center;z-index:2;pointer-events:none}
+@keyframes ropeSway{0%,100%{transform:translateX(-50%) rotate(-4deg)}50%{transform:translateX(-50%) rotate(4deg)}}
+/* حركة الإنسان */
+.human{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:26px;z-index:3;pointer-events:none;animation:humanWalk 2.2s ease-in-out infinite}
+@keyframes humanWalk{0%{transform:translate(-50%,-50%) translateX(-40px) rotate(-6deg)}25%{transform:translate(-50%,-50%) translateX(-10px) translateY(-6px) rotate(0deg)}50%{transform:translate(-50%,-50%) translateX(0) translateY(0) rotate(4deg)}75%{transform:translate(-50%,-50%) translateX(10px) translateY(-6px) rotate(0deg)}100%{transform:translate(-50%,-50%) translateX(40px) rotate(6deg)}}
 .panel{margin-top:18px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
 .panel h3{margin:0 0 12px}
 .books{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px}
@@ -722,10 +730,11 @@ function render(){
       var sciBooks=g.tracks['علمي']||[];
       var sciSums=SUMMARIES[g.id+'|علمي']||[];
       var arts=g.tracks['أدبي']||[];
-      tb.innerHTML='<div class="stage">'+(isEn()?'Science options':'خيارات علمي')+'</div><div class="grades" style="grid-template-columns:repeat(3,1fr)">'+
+      tb.innerHTML='<div class="stage">'+(isEn()?'Science options':'خيارات علمي')+'</div><div class="grades splitWrap" style="grid-template-columns:repeat(3,1fr)">'+
         '<button class="gbtn gbtn-sci'+(curView==='books'?' on':'')+' splitL" data-view="books">'+(isEn()?'Books':'كتب')+'<small>'+sciBooks.length+(isEn()?' books':' كتب')+'</small></button>'+
         '<button class="gbtn gbtn-sum'+(curView==='sum'?' on':'')+' splitR" data-view="sum">'+(isEn()?'Summaries':'ملخصات')+'<small>'+sciSums.length+(isEn()?' items':' ملخص')+'</small></button>'+
         '<button class="gbtn" data-t="أدبي" style="grid-column:3">'+tName('أدبي')+'<small>'+arts.length+(isEn()?' books':' كتب')+'</small></button>'+
+        '<div class="rope"></div><div class="human">🧍</div>'+
       '</div>';
     }else{
       tb.innerHTML='<div class="stage">'+(isEn()?'Choose track':'اختر المسار')+'</div><div class="grades">'+Object.keys(g.tracks).map(function(t){
