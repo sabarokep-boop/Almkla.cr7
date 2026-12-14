@@ -97,6 +97,15 @@ h2{font-size:28px;margin:0 0 6px;color:var(--brand)}
 @media (hover:hover){.gbtn:hover{border-color:var(--brand)}}
 .gbtn.on{background:var(--brand);border-color:var(--brand);color:#fff}
 .gbtn.on small{color:#e0f2ee}
+/* ألوان مربعات علمي/ملخصات */
+.gbtn-sci{background:var(--brand);border-color:var(--brand);color:#fff}
+.gbtn-sci small{color:#e0f2ee}
+.gbtn-sum{background:var(--brand2);border-color:var(--brand2);color:#1c1405}
+.gbtn-sum small{color:#3a2a05}
+/* انقسام من الوسط */
+.splitL{transform-origin:right center;animation:splitGrow .38s cubic-bezier(.2,1.2,.3,1) backwards}
+.splitR{transform-origin:left center;animation:splitGrow .38s cubic-bezier(.2,1.2,.3,1) backwards}
+@keyframes splitGrow{0%{transform:scaleX(0);opacity:0}100%{transform:scaleX(1);opacity:1}}
 .panel{margin-top:18px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
 .panel h3{margin:0 0 12px}
 .books{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px}
@@ -713,10 +722,10 @@ function render(){
       var sciBooks=g.tracks['علمي']||[];
       var sciSums=SUMMARIES[g.id+'|علمي']||[];
       var arts=g.tracks['أدبي']||[];
-      tb.innerHTML='<div class="stage">'+(isEn()?'Science options':'خيارات علمي')+'</div><div class="grades">'+
-        '<button class="gbtn'+(curView==='books'?' on':'')+' shake" data-view="books">'+(isEn()?'Books':'كتب')+'<small>'+sciBooks.length+(isEn()?' books':' كتب')+'</small></button>'+
-        '<button class="gbtn'+(curView==='sum'?' on':'')+' shake" data-view="sum">'+(isEn()?'Summaries':'ملخصات')+'<small>'+sciSums.length+(isEn()?' items':' ملخص')+'</small></button>'+
-        '<button class="gbtn" data-t="أدبي">'+tName('أدبي')+'<small>'+arts.length+(isEn()?' books':' كتب')+'</small></button>'+
+      tb.innerHTML='<div class="stage">'+(isEn()?'Science options':'خيارات علمي')+'</div><div class="grades" style="grid-template-columns:repeat(3,1fr)">'+
+        '<button class="gbtn gbtn-sci'+(curView==='books'?' on':'')+' splitL" data-view="books">'+(isEn()?'Books':'كتب')+'<small>'+sciBooks.length+(isEn()?' books':' كتب')+'</small></button>'+
+        '<button class="gbtn gbtn-sum'+(curView==='sum'?' on':'')+' splitR" data-view="sum">'+(isEn()?'Summaries':'ملخصات')+'<small>'+sciSums.length+(isEn()?' items':' ملخص')+'</small></button>'+
+        '<button class="gbtn" data-t="أدبي" style="grid-column:3">'+tName('أدبي')+'<small>'+arts.length+(isEn()?' books':' كتب')+'</small></button>'+
       '</div>';
     }else{
       tb.innerHTML='<div class="stage">'+(isEn()?'Choose track':'اختر المسار')+'</div><div class="grades">'+Object.keys(g.tracks).map(function(t){
@@ -727,9 +736,9 @@ function render(){
   }else if(isS1){
     var s1Books=g.books;
     var s1Sums=SUMMARIES[g.id]||[];
-    tb.innerHTML='<div class="stage">'+(isEn()?'Options':'خيارات')+'</div><div class="grades">'+
-      '<button class="gbtn'+(curView==='books'?' on':'')+' shake" data-view="books">'+(isEn()?'Books':'كتب')+'<small>'+s1Books.length+(isEn()?' books':' كتب')+'</small></button>'+
-      '<button class="gbtn'+(curView==='sum'?' on':'')+' shake" data-view="sum">'+(isEn()?'Summaries':'ملخصات')+'<small>'+s1Sums.length+(isEn()?' items':' ملخص')+'</small></button>'+
+    tb.innerHTML='<div class="stage">'+(isEn()?'Options':'خيارات')+'</div><div class="grades" style="grid-template-columns:repeat(2,1fr)">'+
+      '<button class="gbtn gbtn-sci'+(curView==='books'?' on':'')+' splitL" data-view="books">'+(isEn()?'Books':'كتب')+'<small>'+s1Books.length+(isEn()?' books':' كتب')+'</small></button>'+
+      '<button class="gbtn gbtn-sum'+(curView==='sum'?' on':'')+' splitR" data-view="sum">'+(isEn()?'Summaries':'ملخصات')+'<small>'+s1Sums.length+(isEn()?' items':' ملخص')+'</small></button>'+
     '</div>';
     tb.style.display="block";
   }else{tb.style.display="none"}
