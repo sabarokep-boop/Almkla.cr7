@@ -370,7 +370,8 @@ html.warm .rv{opacity:1!important;transform:none!important;transition:none!impor
 .rvw-badge{font-size:12px;color:var(--brand);background:var(--soft);padding:2px 10px;border-radius:999px}
 .rvw-reply{margin:8px 0 0 0;padding:10px 12px;border-right:3px solid #f59e0b;background:rgba(245,158,11,.08);border-radius:8px}
 .rvw-reply-badge{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:700;color:#1e40af;background:#dbeafe;padding:2px 10px;border-radius:999px;margin-bottom:4px}
-.rvw-verify{display:inline-flex;align-items:center;justify-content:center;width:14px;height:14px;border-radius:50%;background:#2563eb;color:#fff;font-size:10px;line-height:1;flex:none}
+.rvw-verify{display:inline-flex;align-items:center;justify-content:center;width:15px;height:15px;border-radius:50%;background:#1d9bf0;color:#fff;flex:none;vertical-align:middle}
+.rvw-verify svg{width:9px;height:9px;display:block}
 .rvw-reply p{margin:4px 0 2px;font-size:14px;line-height:1.6}
 .rvw-reply small{font-size:11px;color:var(--muted)}
 .rvw-reply-box{margin-top:8px;display:flex;flex-direction:column;gap:6px}
@@ -1127,7 +1128,7 @@ function rvRender(){
   document.getElementById("rv-list").innerHTML=rvAll.slice(0,rvShown).map(function(x,i){
     var nm=String(x.name||"زائر"),ch=Array.from(nm.trim())[0]||"ز",own=!!mine[x.id];
     var reps=(x.review_replies||[]).map(function(rp){
-      return '<div class="rvw-reply"><span class="rvw-reply-badge">المبدع <span class="rvw-verify">✓</span></span><p>'+esc(rp.body)+'</p><small>'+esc(rvDate(rp.created_at))+'</small></div>';
+      return '<div class="rvw-reply"><span class="rvw-reply-badge">المبدع <span class="rvw-verify"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span></span><p>'+esc(rp.body)+'</p><small>'+esc(rvDate(rp.created_at))+'</small></div>';
     }).join("");
     var replyForm = (window.RV_ADMIN===true) ?
       '<div class="rvw-reply-box"><textarea class="rvw-reply-in" data-reply="'+esc(x.id)+'" placeholder="ردك على التقييم…" rows="2"></textarea><button type="button" class="rvw-reply-send" data-replysend="'+esc(x.id)+'">إرسال الرد</button></div>' : '';
