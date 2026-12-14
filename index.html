@@ -156,13 +156,12 @@ nav{min-width:0}
 @keyframes rip{to{transform:scale(2.6);opacity:0}}
 #splash{position:fixed;inset:0;z-index:99;background:linear-gradient(135deg,#1d3f9e,#0e1f4d);display:grid;place-items:center;color:#fff;text-align:center;will-change:opacity;animation:splashFade .5s 1.35s ease-in forwards}
 #splash .sp{will-change:transform,opacity;animation:splashRise .9s .8s cubic-bezier(.42,0,.58,1) forwards}
-#splash .sp-i{width:120px;height:120px;margin:auto;border-radius:50%;overflow:hidden;will-change:transform,opacity;box-shadow:0 0 0 0 rgba(255,255,255,.4);animation:splashZoom 1s cubic-bezier(.16,1,.3,1) forwards,splashGlow 1.6s .1s ease-out forwards}
+#splash .sp-i{width:120px;height:120px;margin:auto;border-radius:50%;overflow:hidden;will-change:transform,opacity;animation:splashZoom 1s cubic-bezier(.16,1,.3,1) forwards}
 #splash .sp-i img{width:100%;height:100%;object-fit:cover;display:block}
 #splash i{display:block;width:140px;height:4px;margin:18px auto 0;border-radius:4px;background:rgba(255,255,255,.25);position:relative;overflow:hidden;opacity:0;will-change:opacity;animation:splashBar .4s .5s ease-out forwards}
 #splash i::after{content:"";position:absolute;top:0;bottom:0;right:0;width:40%;background:var(--brand2);border-radius:4px;animation:ld 1.2s ease-in-out infinite}
 .page{will-change:transform,opacity;animation:pageRise .9s .8s cubic-bezier(.42,0,.58,1) both}
 @keyframes splashZoom{0%{transform:scale(.15);opacity:0}50%{transform:scale(1.18);opacity:1}75%{transform:scale(.96);opacity:1}100%{transform:scale(1);opacity:1}}
-@keyframes splashGlow{0%{box-shadow:0 0 0 0 rgba(255,255,255,.5)}100%{box-shadow:0 0 40px 8px rgba(255,255,255,0)}}
 @keyframes splashBar{0%{opacity:0;transform:scaleX(.4)}100%{opacity:1;transform:scaleX(1)}}
 @keyframes splashRise{0%{transform:scale(1) translateY(0);opacity:1}100%{transform:scale(.72) translateY(-200px);opacity:0}}
 @keyframes splashFade{0%{opacity:1}100%{opacity:0;visibility:hidden;pointer-events:none}}
@@ -252,8 +251,8 @@ tr.today td{background:var(--soft);font-weight:700;color:var(--brand)}
  .btn{font-size:15px;padding:9px 20px}
  .fab{width:46px;height:46px;font-size:22px;left:12px}
  footer{padding:20px 0;font-size:12px}
- #splash .sp-i{font-size:48px}
- #splash b{font-size:20px}
+ #splash .sp-i{width:90px;height:90px}
+ #splash i{width:100px}
 }
 /* ===== شريط شفاف يختفي مع النزول ===== */
 header{background:rgba(255,255,255,.7);background:color-mix(in srgb,var(--card) 60%,transparent);-webkit-backdrop-filter:blur(14px) saturate(1.4);backdrop-filter:blur(14px) saturate(1.4);border-bottom:1px solid rgba(128,128,128,.18);transition:transform .35s ease,box-shadow .3s}
