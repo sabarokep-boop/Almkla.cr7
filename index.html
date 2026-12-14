@@ -1240,6 +1240,7 @@ async function refreshAdmin(){
   var n=await sb.from("news").select("*").order("created_at",{ascending:false});
   var e=await sb.from("exams").select("*").order("exam_date",{ascending:true});
   var rr=await sb.from("reviews").select("id,name,stars,comment,created_at,review_replies(id,body,created_at,author_email)").order("created_at",{ascending:false}).limit(100);
+  if(rr.error){ rr=await sb.from("reviews").select("id,name,stars,comment,created_at").order("created_at",{ascending:false}).limit(100); }
   admData.news=n.data||[]; admData.exams=e.data||[]; admData.reviews=rr.data||[];
 }
 var minimized=false,locked=false,lockY=0;
