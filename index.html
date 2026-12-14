@@ -177,10 +177,10 @@ nav{min-width:0}
 .fab{animation:glow2 2.5s 2s infinite}
 #bar{position:fixed;top:0;right:0;height:3px;width:0;background:var(--brand2);z-index:100;transition:width .1s}
 header{transition:box-shadow .3s,transform .3s ease}
-@keyframes langSwap{0%{opacity:1;transform:translateX(0)}40%{opacity:0;transform:translateX(-8px)}60%{opacity:0;transform:translateX(8px)}100%{opacity:1;transform:translateX(0)}}
+@keyframes langSwap{0%{opacity:1;transform:translateX(0)}30%{opacity:0;transform:translateX(-8px)}50%{opacity:0;transform:translateX(8px)}100%{opacity:1;transform:translateX(0)}}
 [data-i18n],[data-i18n-ph]{will-change:transform,opacity}
 body.lang-sw [data-i18n],body.lang-sw [data-i18n-ph]{animation:langSwap .6s ease-in-out forwards}
-body.lang-sw .book,body.lang-sw #ex-t .gbtn,body.lang-sw #tracks .gbtn{animation:none}
+body.lang-sw .book{animation:none}
 header.sc{box-shadow:0 6px 20px rgba(0,0,0,.14)}
 .btn,.cta,.gbtn,.quick a,.stat,.card,.book{position:relative;overflow:hidden}
 .btn,.cta,.quick a,.fab,.step{transition:transform .15s,background .2s,box-shadow .2s,border-color .2s}
