@@ -691,7 +691,7 @@ var GRADES=[
    المفاتيح: "s1" للأول الثانوي، "s2|علمي" و"s2|أدبي" للثاني، "s3|علمي" و"s3|أدبي" للثالث */
 var SUMMARIES={"s1":[],"s2|علمي":[],"s2|أدبي":[],"s3|علمي":[],"s3|أدبي":[]};
 function sumLink(b){return b.url?'<a href="#" class="dlp" data-parts="'+esc(b.url)+'" data-name="'+esc(b.title+".pdf")+'" data-label="تحميل التلخيص">تحميل التلخيص</a>':'<span style="color:var(--mute);font-size:14px">سيُضاف قريبًا</span>'}
-var cur=GRADES[0].id, trk=null;
+var cur=GRADES[0].id, trk=null, curView='books';
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
 function render(){
   ["mid","sec"].forEach(function(st){
@@ -702,36 +702,92 @@ function render(){
     document.getElementById(st==="mid"?"g-mid":"g-sec").innerHTML=h;
   });
   var g=GRADES.filter(function(x){return x.id===cur})[0];
-  var tb=document.getElementById("tracks"), l=document.getElementById("plist"), list;
+  var tb=document.getElementById("tracks"), l=document.getElementById("plist");
+  var isSci = !!(g.tracks && trk==='علمي');
+  var isS1 = (!g.tracks && g.id==='s1');
+  var useToggle = isSci || isS1;
+  var useSplit = !!(g.tracks && trk==='أدبي');
+  /* tracks area */
   if(g.tracks){
-    tb.innerHTML='<div class="stage">'+(isEn()?'Choose track':'اختر المسار')+'</div><div class="grades">'+Object.keys(g.tracks).map(function(t){
-      return '<button class="gbtn'+(t===trk?' on':'')+'" data-t="'+t+'">'+tName(t)+'<small>'+g.tracks[t].length+(isEn()?' books':' كتب')+'</small></button>';
-    }).join("")+'</div>';
+    if(trk==='علمي'){
+      var sciBooks=g.tracks['علمي']||[];
+      var sciSums=SUMMARIES[g.id+'|علمي']||[];
+      var arts=g.tracks['أدبي']||[];
+      tb.innerHTML='<div class="stage">'+(isEn()?'Science options':'خيارات علمي')+'</div><div class="grades">'+
+        '<button class="gbtn'+(curView==='books'?' on':'')+' shake" data-view="books">'+(isEn()?'Books':'كتب')+'<small>'+sciBooks.length+(isEn()?' books':' كتب')+'</small></button>'+
+        '<button class="gbtn'+(curView==='sum'?' on':'')+' shake" data-view="sum">'+(isEn()?'Summaries':'ملخصات')+'<small>'+sciSums.length+(isEn()?' items':' ملخص')+'</small></button>'+
+        '<button class="gbtn" data-t="أدبي">'+tName('أدبي')+'<small>'+arts.length+(isEn()?' books':' كتب')+'</small></button>'+
+      '</div>';
+    }else{
+      tb.innerHTML='<div class="stage">'+(isEn()?'Choose track':'اختر المسار')+'</div><div class="grades">'+Object.keys(g.tracks).map(function(t){
+        return '<button class="gbtn'+(t===trk?' on':'')+'" data-t="'+t+'">'+tName(t)+'<small>'+g.tracks[t].length+(isEn()?' books':' كتب')+'</small></button>';
+      }).join("")+'</div>';
+    }
     tb.style.display="block";
-    list=trk?g.tracks[trk]:null;
-  }else{tb.style.display="none";list=g.books}
-  document.getElementById("ptitle").textContent=(isEn()?'Textbooks of ':'كتب ')+gName(g)+(g.tracks&&trk?" – "+tName(trk):"");
-  var sp=document.getElementById("split"),sb=document.getElementById("sumbox");
-  sp.classList.remove("solo");
-  var showSum=g.stage==="sec"&&(!g.tracks||trk);
-  if(showSum){
-    var sl=SUMMARIES[g.tracks?g.id+"|"+trk:g.id]||[];
-    sb.innerHTML='<h3><i>📝</i>'+(isEn()?'Summaries of ':'تلاخيص ')+esc(gName(g))+(g.tracks?' – '+esc(tName(trk)):'')+'</h3><p class="hint">'+(isEn()?'Summaries section: lesson and subject summaries.':'خانة التلاخيص: ملخصات الدروس والمواد.')+'</p>'+
-      (sl.length?'<div class="books">'+sl.map(function(b){return '<div class="book"><b>'+esc(b.title)+'</b><span>'+esc(b.subject||"")+'</span>'+sumLink(b)+'</div>'}).join("")+'</div>':'<div class="empty">'+(isEn()?'📝 Summaries will be added soon.':'📝 ستتم إضافة التلاخيص قريبًا')+'</div>');
+  }else if(isS1){
+    var s1Books=g.books;
+    var s1Sums=SUMMARIES[g.id]||[];
+    tb.innerHTML='<div class="stage">'+(isEn()?'Options':'خيارات')+'</div><div class="grades">'+
+      '<button class="gbtn'+(curView==='books'?' on':'')+' shake" data-view="books">'+(isEn()?'Books':'كتب')+'<small>'+s1Books.length+(isEn()?' books':' كتب')+'</small></button>'+
+      '<button class="gbtn'+(curView==='sum'?' on':'')+' shake" data-view="sum">'+(isEn()?'Summaries':'ملخصات')+'<small>'+s1Sums.length+(isEn()?' items':' ملخص')+'</small></button>'+
+    '</div>';
+    tb.style.display="block";
+  }else{tb.style.display="none"}
+  /* title */
+  if(isSci){
+    document.getElementById("ptitle").textContent=(curView==='sum'?(isEn()?'Summaries of ':'تلاخيص '):(isEn()?'Textbooks of ':'كتب '))+gName(g)+' – '+tName('علمي');
+  }else if(isS1){
+    document.getElementById("ptitle").textContent=(curView==='sum'?(isEn()?'Summaries of ':'تلاخيص '):(isEn()?'Textbooks of ':'كتب '))+gName(g);
+  }else{
+    document.getElementById("ptitle").textContent=(isEn()?'Textbooks of ':'كتب ')+gName(g)+(g.tracks&&trk?" – "+tName(trk):"");
   }
-  sp.classList.toggle("two",!!showSum);
-  if(list===null){l.innerHTML='<div class="empty">'+(isEn()?'👆 Choose a track (science or arts) to show textbooks.':'👆 اختر المسار (علمي أو أدبي) لتظهر الكتب')+'</div>';return}
-  if(!list.length){l.innerHTML='<div class="empty">'+(isEn()?'📖 These textbooks will be added soon.':'📖 ستتم إضافة هذه الكتب قريبًا')+'</div>';return}
-  l.innerHTML='<div class="books">'+list.map(function(b){
-    return '<div class="book"><b>'+esc(b.title)+'</b><span>'+esc(b.subject||"")+'</span>'+dlLink(b)+'</div>';
-  }).join("")+'</div>';
+  var sp=document.getElementById("split"),sb=document.getElementById("sumbox");
+  if(useSplit){
+    sp.classList.remove("solo");
+    var sl=SUMMARIES[g.id+'|'+trk]||[];
+    sb.innerHTML='<h3><i>📝</i>'+(isEn()?'Summaries of ':'تلاخيص ')+esc(gName(g))+' – '+esc(tName(trk))+'</h3><p class="hint">'+(isEn()?'Summaries section: lesson and subject summaries.':'خانة التلاخيص: ملخصات الدروس والمواد.')+'</p>'+
+      (sl.length?'<div class="books">'+sl.map(function(b){return '<div class="book"><b>'+esc(b.title)+'</b><span>'+esc(b.subject||"")+'</span>'+sumLink(b)+'</div>'}).join("")+'</div>':'<div class="empty">'+(isEn()?'📝 Summaries will be added soon.':'📝 ستتم إضافة التلاخيص قريبًا')+'</div>');
+    sp.classList.add("two");
+    var listBooks=g.tracks[trk];
+    if(!listBooks||!listBooks.length){l.innerHTML='<div class="empty">'+(isEn()?'📖 These textbooks will be added soon.':'📖 ستتم إضافة هذه الكتب قريبًا')+'</div>';return}
+    l.innerHTML='<div class="books">'+listBooks.map(function(b){return '<div class="book"><b>'+esc(b.title)+'</b><span>'+esc(b.subject||"")+'</span>'+dlLink(b)+'</div>'}).join("")+'</div>';
+    return;
+  }
+  sp.classList.add("solo");
+  sp.classList.remove("two");
+  sb.innerHTML='';
+  if(g.tracks && !trk){l.innerHTML='<div class="empty">'+(isEn()?'👆 Choose a track (science or arts) to show textbooks.':'👆 اختر المسار (علمي أو أدبي) لتظهر الكتب')+'</div>';return}
+  if(useToggle && curView==='sum'){
+    var key=isSci?(g.id+'|علمي'):g.id;
+    var sl=SUMMARIES[key]||[];
+    l.innerHTML='<p style="margin:0 0 12px;color:var(--mute);font-size:13px">'+(isEn()?'Summaries section: lesson and subject summaries.':'خانة التلاخيص: ملخصات الدروس والمواد.')+'</p>'+
+      (sl.length?'<div class="books">'+sl.map(function(b){return '<div class="book"><b>'+esc(b.title)+'</b><span>'+esc(b.subject||"")+'</span>'+sumLink(b)+'</div>'}).join("")+'</div>':'<div class="empty">'+(isEn()?'📝 Summaries will be added soon.':'📝 ستتم إضافة التلاخيص قريبًا')+'</div>');
+    return;
+  }
+  var listBooks;
+  if(isSci){listBooks=g.tracks['علمي']||[]}
+  else if(isS1){listBooks=g.books}
+  else if(g.tracks){listBooks=g.tracks[trk]}
+  else{listBooks=g.books}
+  if(!listBooks||!listBooks.length){l.innerHTML='<div class="empty">'+(isEn()?'📖 These textbooks will be added soon.':'📖 ستتم إضافة هذه الكتب قريبًا')+'</div>';return}
+  l.innerHTML='<div class="books">'+listBooks.map(function(b){return '<div class="book"><b>'+esc(b.title)+'</b><span>'+esc(b.subject||"")+'</span>'+dlLink(b)+'</div>'}).join("")+'</div>';
 }
 document.addEventListener("click",function(e){
   var b=e.target.closest("#books .gbtn");
   if(!b)return;
-  if(b.getAttribute("data-t")){trk=b.getAttribute("data-t")}
-  else{cur=b.getAttribute("data-id");trk=null}
-  render();
+  var view=b.getAttribute("data-view");
+  if(view){curView=view;render();return}
+  var t=b.getAttribute("data-t");
+  if(t){
+    if(t==='علمي'){
+      b.classList.remove("shake");void b.offsetWidth;b.classList.add("shake");
+      setTimeout(function(){trk='علمي';curView='books';render();},320);
+      return;
+    }
+    trk=t;curView='books';render();return;
+  }
+  var id=b.getAttribute("data-id");
+  if(id){cur=id;trk=null;curView='books';render();return}
 });
 var WA="967777289691"; /* رقم واتساب المجمع بصيغة دولية بدون + ، مثال: 967771234567 */
 function $(i){return document.getElementById(i)}
@@ -741,7 +797,7 @@ if(WA)$("fab").href="https://wa.me/"+WA;
 document.addEventListener("click",function(e){var s=e.target.closest("[data-go]");if(s){
     var rt=document.documentElement,sc=document.scrollingElement||rt,a0=s.getBoundingClientRect().top;
     rt.style.scrollBehavior="auto";
-    cur=s.getAttribute("data-go");trk=null;$("q").value="";render();
+    cur=s.getAttribute("data-go");trk=null;curView='books';$("q").value="";render();
     var d=s.getBoundingClientRect().top-a0;if(d){sc.scrollTop+=d}
     lastY=sc.scrollTop;
     document.querySelectorAll("#books .grades,#books .panel,#tracks").forEach(function(x){x.classList.remove("blurin");void x.offsetWidth;x.classList.add("blurin")});
