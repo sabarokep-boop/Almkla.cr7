@@ -598,6 +598,7 @@ html.warm .rv{opacity:1!important;transform:none!important;transition:none!impor
 /* ===== بيانات الصفوف والكتب =====
    لإضافة كتاب: ضع {title:"الرياضيات", subject:"رياضيات", url:"رابط التحميل"} داخل books للصف،
    أما الثاني والثالث الثانوي فداخل مسار "علمي" أو "أدبي" في tracks */
+function isEn(){return window.__isEn===true;}
 var GRADES=[
  {id:"g7",name:"الصف السابع",stage:"mid",books:[]},
  {id:"g8",name:"الصف الثامن",stage:"mid",books:[]},
@@ -1155,6 +1156,7 @@ function rvRender(){
   }).join("")||'<div class="empty">'+(isEn()?'No reviews yet — be the first to share your opinion.':'لا توجد تقييمات بعد — كن أول من يشاركنا رأيه.')+'</div>';
   document.getElementById("rv-more").hidden=rvAll.length<=rvShown;
 }
+window.rvRender=rvRender;
 async function loadReviews(){
   var r=await sb.from("reviews").select("id,name,stars,comment,created_at,review_replies(id,body,created_at,author_email)").order("created_at",{ascending:false}).limit(200);
   if(r.error){ r=await sb.from("reviews").select("id,name,stars,comment,created_at").order("created_at",{ascending:false}).limit(200); }
@@ -1617,7 +1619,7 @@ if (navigator.userAgent.indexOf("AlmklaApp") !== -1) {
     localStorage.setItem('lang', l);
     if (typeof render === 'function') try { render(); } catch(e){}
     if (typeof exRender === 'function') try { exRender(); } catch(e){}
-    if (typeof rvRender === 'function') try { rvRender(); } catch(e){}
+    if (typeof window.rvRender === 'function') try { window.rvRender(); } catch(e){}
   }
   if (btn) btn.addEventListener('click', function(){ apply(lang === 'ar' ? 'en' : 'ar'); });
   apply(lang);
