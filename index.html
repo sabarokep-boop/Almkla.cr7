@@ -177,9 +177,9 @@ nav{min-width:0}
 .fab{animation:glow2 2.5s 2s infinite}
 #bar{position:fixed;top:0;right:0;height:3px;width:0;background:var(--brand2);z-index:100;transition:width .1s}
 header{transition:box-shadow .3s}
-@keyframes langSwap{0%{opacity:1}50%{opacity:0}100%{opacity:1}}
+@keyframes langSwap{0%{opacity:1;transform:translateX(0)}40%{opacity:0;transform:translateX(-8px)}60%{opacity:0;transform:translateX(8px)}100%{opacity:1;transform:translateX(0)}}
 [data-i18n],[data-i18n-ph]{will-change:transform,opacity}
-body.lang-sw [data-i18n],body.lang-sw [data-i18n-ph]{animation:langSwap .45s ease forwards}
+body.lang-sw [data-i18n],body.lang-sw [data-i18n-ph]{animation:langSwap .6s ease-in-out forwards}
 header.sc{box-shadow:0 6px 20px rgba(0,0,0,.14)}
 .btn,.cta,.gbtn,.quick a,.stat,.card,.book{position:relative;overflow:hidden}
 .btn,.cta,.quick a,.fab,.step{transition:transform .15s,background .2s,box-shadow .2s,border-color .2s}
@@ -1638,8 +1638,8 @@ if (navigator.userAgent.indexOf("AlmklaApp") !== -1) {
   function apply(l, animate){
     if (animate) {
       document.body.classList.add('lang-sw');
-      setTimeout(function(){ doApply(l); }, 225);
-      setTimeout(function(){ document.body.classList.remove('lang-sw'); }, 470);
+      setTimeout(function(){ doApply(l); }, 300);
+      setTimeout(function(){ document.body.classList.remove('lang-sw'); }, 620);
     } else {
       doApply(l);
     }
