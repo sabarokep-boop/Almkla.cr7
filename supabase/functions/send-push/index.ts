@@ -65,7 +65,15 @@ Deno.serve(async (req) => {
     const payload = await req.json().catch(() => ({}));
     const title = String(payload.title || 'مجمع سبأ روكب للبنين').slice(0, 120);
     const body = String(payload.body || 'خبر جديد من المجمع').slice(0, 500);
-    const url = typeof payload.url === 'string' ? payload.url : 'https://sabarokep-boop.github.io/Almkla.cr7/#news';
+    const defaultUrl = 'https://sabarokep-boop.github.io/Almkla.cr7/#news';
+    let url = defaultUrl;
+    if (typeof payload.url === 'string') {
+      try {
+        const u = new URL(payload.url);
+        const okHosts = ['sabarokep-boop.github.io', 'sabarokeb.com', 'www.sabarokeb.com'];
+        if (u.protocol === 'https:' && okHosts.includes(u.hostname)) url = u.toString();
+      } catch (_) {}
+    }
 
     const { data: subs, error } = await supabase.from('push_subscriptions').select('*');
     if (error) throw error;

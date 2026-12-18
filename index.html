@@ -510,7 +510,7 @@ html.warm .rv{opacity:1!important;transform:none!important;transition:none!impor
   <section id="books">
     <h2 data-i18n="s.books">الكتب المدرسية</h2>
     <p class="sub" data-i18n="b.sub">اختر صفّك لتظهر لك كتبه، أو ابحث عن أي كتاب مباشرة.</p>
-    <input class="search" id="q" type="search" placeholder="🔍 ابحث، مثال: رياضيات ثالث" data-i18n-ph="b.search">
+    <input class="search" id="q" type="search" maxlength="80" autocomplete="off" placeholder="🔍 ابحث، مثال: رياضيات ثالث" data-i18n-ph="b.search">
 
     <div class="stage">🏫 <span data-i18n="sch.primary">الأساسي</span></div>
     <div class="grades" id="g-mid"></div>
@@ -762,7 +762,7 @@ function allBooks(){
 function bookCount(g){return g.tracks?Object.keys(g.tracks).reduce(function(n,t){return n+g.tracks[t].length},0):g.books.length}
 var NUMW={"1":"اول","2":"ثاني","3":"ثالث","7":"سابع","8":"ثامن","9":"تاسع"};
 $("q").addEventListener("input",function(){
-  var toks=nz(this.value).split(" ").filter(Boolean).map(function(t){t=t.length>3&&t.indexOf("ال")===0?t.slice(2):t;t=NUMW[t]||t;return t.replace(/^(اول|ثاني|ثالث|سابع|ثامن|تاسع)[يه]$/,"$1")}).filter(function(t){return STOP.indexOf(t)<0});
+  var toks=nz(String(this.value||"").slice(0,80)).split(" ").filter(Boolean).map(function(t){t=t.length>3&&t.indexOf("ال")===0?t.slice(2):t;t=NUMW[t]||t;return t.replace(/^(اول|ثاني|ثالث|سابع|ثامن|تاسع)[يه]$/,"$1")}).filter(function(t){return STOP.indexOf(t)<0});
   if(!toks.length){render();return}
   var res=allBooks().filter(function(x){return toks.every(function(t){return x.idx.indexOf(t)>-1})}),l=$("plist");
   $("split").classList.add("solo");$("split").classList.remove("two");
@@ -999,7 +999,7 @@ function exRender(){
   $("ex-title").innerHTML=(isEn()?'Exams of ':'اختبارات ')+esc(gName(g))+(g.tracks&&exTrk?' – '+esc(tName(exTrk)):'')+badgeHtml;
   if(!rows.length){l.innerHTML='<div class="empty">'+(isEn()?'🗓 Exam schedule will be published soon.':'🗓 سيُنشر جدول الاختبارات قريبًا')+'</div>';return}
   var d=new Date(),t=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
-  l.innerHTML='<div class="tw"><table><tr><th>'+(isEn()?'Day':'اليوم')+'</th><th>'+(isEn()?'Date':'التاريخ')+'</th><th>'+(isEn()?'Subject':'المادة')+'</th></tr>'+rows.map(function(r){return '<tr class="'+(r[0]<t?'past':r[0]===t?'today':'')+'"><td>'+r[1]+'</td><td>'+r[2]+'</td><td>'+r[3]+'</td></tr>'}).join("")+'</table></div>';
+  l.innerHTML='<div class="tw"><table><tr><th>'+(isEn()?'Day':'اليوم')+'</th><th>'+(isEn()?'Date':'التاريخ')+'</th><th>'+(isEn()?'Subject':'المادة')+'</th></tr>'+rows.map(function(r){return '<tr class="'+(r[0]<t?'past':r[0]===t?'today':'')+'"><td>'+esc(r[1])+'</td><td>'+esc(r[2])+'</td><td>'+esc(r[3])+'</td></tr>'}).join("")+'</table></div>';
 }
 document.addEventListener("click",function(e){
   var b=e.target.closest("#exams .gbtn");
@@ -1138,7 +1138,9 @@ function rvStars(v){return '<span class="stars" style="--w:'+Math.max(0,Math.min
 function rvDate(iso){var d=new Date(iso);return isNaN(d)?"":d.getDate()+" "+MONTHS()[d.getMonth()]+" "+d.getFullYear()}
 function rvMsg(t,k){var m=document.getElementById("rv-msg");if(m){m.textContent=t;m.className="rvw-msg"+(k?" "+k:"")}}
 window.RV_ADMIN=false;
-async function rvCheckAdmin(){try{var s=await sb.auth.getSession();var em=(s&&s.data&&s.data.session&&s.data.session.user&&s.data.session.user.email)||'';window.RV_ADMIN=(em.toLowerCase()==='sabarokep@gmail.com')}catch(e){window.RV_ADMIN=false}rvRender()}
+var ADMIN_EMAIL='sabarokep@gmail.com';
+function isAdminUser(s){try{return !!(s&&s.user&&String(s.user.email||'').toLowerCase()===ADMIN_EMAIL)}catch(e){return false}}
+async function rvCheckAdmin(){try{var s=await sb.auth.getSession();window.RV_ADMIN=isAdminUser(s&&s.data&&s.data.session)}catch(e){window.RV_ADMIN=false}rvRender()}
 function rvMine(){try{return JSON.parse(localStorage.getItem("rv_mine")||"[]")}catch(e){return[]}}
 function rvMineSave(a){try{localStorage.setItem("rv_mine",JSON.stringify(a.slice(-40)))}catch(e){}}
 function rvNewToken(){try{if(window.crypto&&crypto.randomUUID)return crypto.randomUUID()}catch(e){}var s="";for(var i=0;i<32;i++)s+=Math.floor(Math.random()*16).toString(16);return s}
@@ -1169,7 +1171,7 @@ function rvRender(){
 }
 window.rvRender=rvRender;
 async function loadReviews(){
-  var r=await sb.from("reviews").select("id,name,stars,comment,created_at,review_replies(id,body,created_at,author_email)").order("created_at",{ascending:false}).limit(200);
+  var r=await sb.from("reviews").select("id,name,stars,comment,created_at,review_replies(id,body,created_at)").order("created_at",{ascending:false}).limit(200);
   if(r.error){ r=await sb.from("reviews").select("id,name,stars,comment,created_at").order("created_at",{ascending:false}).limit(200); }
   if(r.error||!r.data){
     document.getElementById("rv-cnt").textContent=isEn()?"Reviews unavailable right now.":"التقييمات غير متاحة حاليًا";
@@ -1252,7 +1254,7 @@ async function loadReviews(){
   /* يحدّث التقييمات تلقائيًا كل 90 ثانية (فقط إذا تغيّرت) */
   setInterval(async function(){
     if(document.hidden) return;
-    var r=await sb.from("reviews").select("id,name,stars,comment,created_at,review_replies(id,body,created_at,author_email)").order("created_at",{ascending:false}).limit(200);
+    var r=await sb.from("reviews").select("id,name,stars,comment,created_at,review_replies(id,body,created_at)").order("created_at",{ascending:false}).limit(200);
     if(r.error){ r=await sb.from("reviews").select("id,name,stars,comment,created_at").order("created_at",{ascending:false}).limit(200); }
     if(r.error||!r.data) return;
     var sig=function(a){return a.length+":"+(a[0]?a[0].id:0)};
@@ -1267,7 +1269,7 @@ var admData={news:[],exams:[],reviews:[]};
 async function refreshAdmin(){
   var n=await sb.from("news").select("*").order("created_at",{ascending:false});
   var e=await sb.from("exams").select("*").order("exam_date",{ascending:true});
-  var rr=await sb.from("reviews").select("id,name,stars,comment,created_at,review_replies(id,body,created_at,author_email)").order("created_at",{ascending:false}).limit(100);
+  var rr=await sb.from("reviews").select("id,name,stars,comment,created_at,review_replies(id,body,created_at)").order("created_at",{ascending:false}).limit(100);
   if(rr.error){ rr=await sb.from("reviews").select("id,name,stars,comment,created_at").order("created_at",{ascending:false}).limit(100); }
   admData.news=n.data||[]; admData.exams=e.data||[]; admData.reviews=rr.data||[];
 }
@@ -1405,8 +1407,9 @@ function restoreAdmin(){
 async function openAdmin(){
   if(minimized){restoreAdmin();return}
   var s=await sb.auth.getSession();
-  if(s.data&&s.data.session){ await refreshAdmin(); showModal(panelHTML()); }
-  else showModal(loginHTML());
+  var sess=s&&s.data&&s.data.session;
+  if(sess&&isAdminUser(sess)){ await refreshAdmin(); showModal(panelHTML()); }
+  else { if(sess){ try{await sb.auth.signOut()}catch(e){} } showModal(loginHTML()); if(sess) msg("هذا الحساب ليس حساب المدير"); }
 }
 async function refreshAll(){ await loadNews(); await loadExams(); await refreshAdmin(); showModal(panelHTML()); }
 
@@ -1436,6 +1439,8 @@ box.addEventListener("click",async function(e){
     var em=document.getElementById("adm-em").value.trim(), pw=document.getElementById("adm-pw").value;
     var r=await sb.auth.signInWithPassword({email:em,password:pw});
     if(r.error){ msg("البيانات غير صحيحة"); return; }
+    var ss=await sb.auth.getSession(); var ses=ss&&ss.data&&ss.data.session;
+    if(!ses||!isAdminUser(ses)){ try{await sb.auth.signOut()}catch(e){} window.RV_ADMIN=false; rvRender(); msg("هذا الحساب ليس حساب المدير"); return; }
     await refreshAdmin(); rvCheckAdmin(); showModal(panelHTML()); return;
   }
   if(t.id==="adm-logout"){ await sb.auth.signOut(); window.RV_ADMIN=false; rvRender(); closeModal(); return; }
