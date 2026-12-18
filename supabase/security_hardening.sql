@@ -26,7 +26,7 @@ begin
   for r in
     select policyname, tablename from pg_policies
     where schemaname = 'public'
-      and tablename in ('admins','news','exams','reviews','review_replies','push_subscriptions')
+      and tablename in ('admins','news','exams','reviews','review_replies')
   loop
     execute format('drop policy %I on public.%I', r.policyname, r.tablename);
   end loop;
@@ -37,7 +37,6 @@ alter table public.news enable row level security;
 alter table public.exams enable row level security;
 alter table public.reviews enable row level security;
 alter table public.review_replies enable row level security;
-alter table public.push_subscriptions enable row level security;
 
 -- 2) admins: the list is private. Nobody can read it through the API.
 revoke all on table public.admins from anon, authenticated;
@@ -100,14 +99,5 @@ create policy review_replies_public_read on public.review_replies
 revoke all on function public.add_review_reply(bigint, text) from public;
 grant execute on function public.add_review_reply(bigint, text) to authenticated;
 
--- 7) push subscriptions: visitors may add a device only.
-revoke all on table public.push_subscriptions from anon, authenticated;
-grant insert (endpoint, p256dh, auth, user_agent) on table public.push_subscriptions to anon, authenticated;
-
-create policy push_public_insert on public.push_subscriptions
-  for insert to anon, authenticated with check (
-    char_length(endpoint) between 10 and 1000
-    and char_length(p256dh) between 10 and 200
-    and char_length(auth) between 4 and 100
-  );
-grant all on table public.push_subscriptions to service_role;
+-- Note: push_subscriptions is not created yet. Run supabase/push_subscriptions.sql later;
+-- it enables RLS on its own.
