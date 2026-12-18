@@ -97,6 +97,9 @@ h2{font-size:28px;margin:0 0 6px;color:var(--brand)}
 @media (hover:hover){.gbtn:hover{border-color:var(--brand)}}
 .gbtn.on{background:var(--brand);border-color:var(--brand);color:#fff}
 .gbtn.on small{color:#e0f2ee}
+.gbtn.tg{display:flex;align-items:center;justify-content:center;min-height:64px;padding:14px 8px;font-size:21px;font-weight:800;letter-spacing:.01em}
+.gbtn.tg.sum{background:#f0c35a;border-color:#d4a72c;color:#14213d}
+@media (hover:hover){.gbtn.tg.sum:hover{border-color:#b7842a}}
 .panel{margin-top:18px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
 .panel h3{margin:0 0 12px}
 .books{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px}
@@ -246,6 +249,7 @@ tr.today td{background:var(--soft);font-weight:700;color:var(--brand)}
  .grades{grid-template-columns:repeat(2,1fr);gap:8px}
  .gbtn{padding:10px 6px;font-size:14px;border-radius:12px}
  .gbtn small{font-size:11px}
+ .gbtn.tg{font-size:17px;min-height:54px}
  .search{padding:9px 14px;font-size:15px}
  .panel{padding:12px;border-radius:14px}
  .panel h3{font-size:16px}
@@ -702,9 +706,10 @@ function render(){
     GRADES.filter(function(g){return g.stage===st}).forEach(function(g){
       var sel=g.id===cur, sub;
       if(g.tracks) sub=(isEn()?'Science & arts':'علمي وأدبي');
-      else if(sel && g.stage==="sec") sub=sumMode?(isEn()?'Books':'كتب'):(isEn()?'Summaries':'ملخصات');
       else sub=g.books.filter(function(b){return b.url||b.sems||b.parts}).length+(isEn()?' books':' كتب');
-      h+='<button class="gbtn'+(sel?' on':'')+'" data-id="'+g.id+'">'+gName(g)+'<small>'+sub+'</small></button>';
+      if(sel && !g.tracks && g.stage==="sec"){
+        h+='<button class="gbtn on tg'+(sumMode?' bk':' sum')+'" data-id="'+g.id+'">'+(sumMode?(isEn()?'Books':'كتب'):(isEn()?'Summaries':'ملخصات'))+'</button>';
+      }else h+='<button class="gbtn'+(sel?' on':'')+'" data-id="'+g.id+'">'+gName(g)+'<small>'+sub+'</small></button>';
     });
     document.getElementById(st==="mid"?"g-mid":"g-sec").innerHTML=h;
   });
@@ -712,8 +717,8 @@ function render(){
   var tb=document.getElementById("tracks"), l=document.getElementById("plist"), list;
   if(g.tracks){
     tb.innerHTML='<div class="stage">'+(isEn()?'Choose track':'اختر المسار')+'</div><div class="grades">'+Object.keys(g.tracks).map(function(t){
-      var sel=t===trk, sub=sel?(sumMode?(isEn()?'Books':'كتب'):(isEn()?'Summaries':'ملخصات')):g.tracks[t].length+(isEn()?' books':' كتب');
-      return '<button class="gbtn'+(sel?' on':'')+'" data-t="'+t+'">'+tName(t)+'<small>'+sub+'</small></button>';
+      if(sel) return '<button class="gbtn on tg'+(sumMode?' bk':' sum')+'" data-t="'+t+'">'+(sumMode?(isEn()?'Books':'كتب'):(isEn()?'Summaries':'ملخصات'))+'</button>';
+      return '<button class="gbtn" data-t="'+t+'">'+tName(t)+'<small>'+g.tracks[t].length+(isEn()?' books':' كتب')+'</small></button>';
     }).join("")+'</div>';
     tb.style.display="block";
     list=trk?g.tracks[trk]:null;
