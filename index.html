@@ -717,12 +717,13 @@ function render(){
   var tb=document.getElementById("tracks"), l=document.getElementById("plist"), list;
   if(g.tracks){
     tb.innerHTML='<div class="stage">'+(isEn()?'Choose track':'اختر المسار')+'</div><div class="grades">'+Object.keys(g.tracks).map(function(t){
-      if(sel) return '<button class="gbtn on tg'+(sumMode?' bk':' sum')+'" data-t="'+t+'">'+(sumMode?(isEn()?'Books':'كتب'):(isEn()?'Summaries':'ملخصات'))+'</button>';
+      var on=t===trk;
+      if(on) return '<button class="gbtn on tg'+(sumMode?' bk':' sum')+'" data-t="'+t+'">'+(sumMode?(isEn()?'Books':'كتب'):(isEn()?'Summaries':'ملخصات'))+'</button>';
       return '<button class="gbtn" data-t="'+t+'">'+tName(t)+'<small>'+g.tracks[t].length+(isEn()?' books':' كتب')+'</small></button>';
     }).join("")+'</div>';
     tb.style.display="block";
     list=trk?g.tracks[trk]:null;
-  }else{tb.style.display="none";list=g.books}
+  }else{tb.style.display="none";tb.innerHTML="";list=g.books;trk=null}
   var sp=document.getElementById("split"),sb=document.getElementById("sumbox");
   sp.classList.remove("two");sp.classList.add("solo");sb.innerHTML="";
   var showSum=g.stage==="sec"&&(!g.tracks||trk)&&sumMode;
@@ -746,12 +747,15 @@ document.addEventListener("click",function(e){
   if(!b)return;
   var t=b.getAttribute("data-t");
   if(t){
-    if(t===trk){sumMode=!sumMode}
-    else{trk=t;sumMode=false}
+    if(!trk||t!==trk){trk=t;sumMode=false}
+    else sumMode=!sumMode;
   }else{
     var id=b.getAttribute("data-id"), g=GRADES.filter(function(x){return x.id===id})[0];
-    if(id===cur && !g.tracks && g.stage==="sec"){sumMode=!sumMode}
-    else if(id!==cur || trk!==null){cur=id;trk=null;sumMode=false}
+    if(!g)return;
+    if(id===cur){
+      if(!g.tracks && g.stage==="sec") sumMode=!sumMode;
+      else if(trk!==null){trk=null;sumMode=false}
+    }else{cur=id;trk=null;sumMode=false}
   }
   render();
 });
@@ -806,7 +810,7 @@ $("fs").onclick=function(){
   var n=$("fn").value.trim(),p=$("fp").value.trim(),g=$("fg").value,m=$("fm");
   if(!n||!p||!g){m.textContent="فضلًا أكمل الحقول الثلاثة.";return}
   if(p.length<8){m.textContent="فضلًا اكتب رقم ولي الأمر كاملًا.";return}
-  if(WA){window.open("https://wa.me/"+WA+"?text="+encodeURIComponent("طلب تسجيل\nالاسم: "+n+"\nالصف: "+g+"\nالهاتف: "+p),"_blank")}
+  if(WA){m.textContent="";window.open("https://wa.me/"+WA+"?text="+encodeURIComponent("طلب تسجيل\nالاسم: "+n+"\nالصف: "+g+"\nالهاتف: "+p),"_blank")}
   else m.textContent="تم تجهيز النموذج، ويبدأ الإرسال بعد إضافة رقم واتساب المجمع.";
 };
 try{
@@ -952,7 +956,7 @@ function rbRestore(force){
     try{rbSt=JSON.parse(sessionStorage.getItem("rb_ret")||"null")}catch(e){}
     if(!rbSt||Date.now()-rbSt.t>1200000){rbSt=null;return}
     try{sessionStorage.removeItem("rb_ret")}catch(e){}
-    if(rbSt.cur&&GRADES.some(function(g){return g.id===rbSt.cur})&&(rbSt.cur!==cur||(rbSt.trk||null)!==trk)){cur=rbSt.cur;trk=rbSt.trk||null;render()}
+    if(rbSt.cur&&GRADES.some(function(g){return g.id===rbSt.cur})&&(rbSt.cur!==cur||(rbSt.trk||null)!==trk)){cur=rbSt.cur;trk=rbSt.trk||null;sumMode=false;render()}
   }
   if(!force&&window.pageYOffset>40)return;
   var rt=document.documentElement,b=$("books"),hd=document.querySelector("header");
@@ -1230,12 +1234,12 @@ async function loadReviews(){
   function paint(){pk.querySelectorAll("button").forEach(function(b){b.classList.toggle("on",+b.dataset.v<=rvPick)})}
   pk.addEventListener("click",function(e){
     var b=e.target.closest("button"); if(!b) return;
-    rvPick=+b.dataset.v; paint(); b.classList.remove("pop"); void b.offsetWidth; b.classList.add("pop");
+    rvPick=+b.dataset.v; paint(); b.classList.remove("pop"); void b.offsetWidth; b.classList.add("pop"); rvMsg("");
   });
   document.getElementById("rv-more").addEventListener("click",function(){rvShown+=8;rvRender()});
   var rvTx=document.getElementById("rv-text"),rvCnt=document.getElementById("rv-count"),rvChips=document.getElementById("rv-chips");
   function rvCount(){rvCnt.textContent=rvTx.value.length+" / 300"}
-  rvTx.addEventListener("input",rvCount);
+  rvTx.addEventListener("input",function(){rvCount();rvMsg("")});
   rvChips.addEventListener("click",function(e){
     var c=e.target.closest("button"); if(!c) return;
     var base=rvTx.value.replace(/^(اقتراح|تعديل مطلوب|شكر): ?/,"");
@@ -1674,10 +1678,10 @@ if (navigator.userAgent.indexOf("AlmklaApp") !== -1) {
       if (l === 'en' && dict[k]) e.placeholder = dict[k];
       else e.placeholder = arPh[k] || e.placeholder;
     });
+    try { localStorage.setItem('lang', l); } catch(e){}
     var fg = document.getElementById('fg');
     if (fg) fg.innerHTML = '<option value="">' + (l==='en'?'Choose grade':'اختر الصف') + '</option>' + GRADES.map(function(g){return '<option>'+gName(g)+'</option>'}).join('');
     if (btn) btn.textContent = l === 'ar' ? 'EN' : 'AR';
-    localStorage.setItem('lang', l);
     if (typeof render === 'function') try { render(); } catch(e){}
     if (typeof exRender === 'function') try { exRender(); } catch(e){}
     if (typeof window.rvRender === 'function') try { window.rvRender(); } catch(e){}
