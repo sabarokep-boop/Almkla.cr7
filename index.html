@@ -107,7 +107,6 @@ h2{font-size:28px;margin:0 0 6px;color:var(--brand)}
 .empty{color:var(--mute);text-align:center;padding:24px 8px;border:2px dashed var(--line);border-radius:12px}
 .news{display:flex;gap:14px;align-items:flex-start}
 .date{background:var(--soft);color:var(--brand);border-radius:10px;padding:6px 12px;font-weight:700;text-align:center;min-width:64px;font-size:14px}
-.date.hot b{font-size:21px;font-weight:800;line-height:1.15;letter-spacing:.5px;direction:ltr}
 .news .added{display:block;font-size:12px;color:var(--mute);margin-top:8px}
 table{width:100%;border-collapse:collapse;background:var(--card);border-radius:14px;overflow:hidden;border:1px solid var(--line)}
 th,td{padding:10px 12px;text-align:right;border-bottom:1px solid var(--line);font-size:15px}
@@ -241,7 +240,6 @@ tr.today td{background:var(--soft);font-weight:700;color:var(--brand)}
  .ico{font-size:22px}
  .news{gap:10px}
  .date{min-width:58px;padding:4px 8px;font-size:12px}
- .date.hot b{font-size:17px}
  .stage{font-size:17px;margin:16px 0 8px}
  .grades{grid-template-columns:repeat(2,1fr);gap:8px}
  .gbtn{padding:10px 6px;font-size:14px;border-radius:12px}
@@ -1087,15 +1085,9 @@ async function loadNews(){
   r.data.slice().reverse().forEach(function(n){
     var d=new Date(n.created_at);
     var added=esc(d.getDate()+" "+MONTHS()[d.getMonth()]);
-    var imp="";
-    try{
-      var txt=String((n.title||"")+" "+(n.body||""));
-      var mm=txt.match(/(?:\b20\d{2}\s*[-\/.]\s*)?(\d{1,2})\s*[-\/.]\s*(\d{1,2})\b/);
-      if(mm&&+mm[1]>=1&&+mm[1]<=12&&+mm[2]>=1&&+mm[2]<=31) imp=mm[1]+"/"+mm[2];
-    }catch(e){}
     var el=document.createElement("div");
     el.className="card news"; el.setAttribute("data-db","1");
-    var box=imp?'<div class="date"><b class="hot">'+esc(imp)+'</b></div>':'<div class="date">'+added+'</div>';
+    var box='<div class="date">'+added+'</div>';
     el.innerHTML=box+'<div><h3>'+esc((isEn()&&n.title_en)?n.title_en:n.title)+'</h3><p>'+esc((isEn()&&n.body_en)?n.body_en:(n.body||""))+'</p><span class="added">'+(isEn()?'Added: ':'أُضيف الخبر: ')+added+'</span></div>';
     grid.insertBefore(el,grid.firstChild);
   });
