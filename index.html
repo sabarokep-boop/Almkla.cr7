@@ -614,7 +614,16 @@ var TRACK_EN={"علمي":"Science","أدبي":"Arts"};
 function gName(g){return (isEn() && GRADE_EN[g.name]) ? GRADE_EN[g.name] : g.name;}
 function tName(t){return (isEn() && TRACK_EN[t]) ? TRACK_EN[t] : t;}
 var GRADES=[
- {id:"g7",name:"الصف السابع",stage:"mid",books:[]},
+ {id:"g7",name:"الصف السابع",stage:"mid",books:[
+  {title:"التربية الإسلامية",subject:"علوم إسلامية",sems:["الكتب-المدرسية/الصف السابع/g7-islamic-1.pdf","الكتب-المدرسية/الصف السابع/g7-islamic-2.pdf"],semLabels:["الجزء الأول","الجزء الثاني"]},
+  {title:"اللغة العربية",subject:"لغة عربية",sems:["الكتب-المدرسية/الصف السابع/g7-arabic-1.pdf","الكتب-المدرسية/الصف السابع/g7-arabic-2.pdf"],semLabels:["الجزء الأول","الجزء الثاني"]},
+  {title:"العلوم",subject:"علوم",sems:["الكتب-المدرسية/الصف السابع/g7-science-1.pdf","الكتب-المدرسية/الصف السابع/g7-science-2.pdf"],semLabels:["الجزء الأول","الجزء الثاني"]},
+  {title:"التاريخ",subject:"تاريخ",sems:["الكتب-المدرسية/الصف السابع/g7-history-1.pdf","الكتب-المدرسية/الصف السابع/g7-history-2.pdf"],semLabels:["الجزء الأول","الجزء الثاني"]},
+  {title:"الجغرافيا",subject:"جغرافيا",url:"الكتب-المدرسية/الصف السابع/g7-geography.pdf"},
+  {title:"التربية الوطنية",subject:"تربية وطنية",url:"الكتب-المدرسية/الصف السابع/g7-national.pdf"},
+  {title:"الرياضيات",subject:"رياضيات",url:"الكتب-المدرسية/الصف السابع/g7-math.pdf"},
+  {title:"القرآن الكريم",subject:"علوم إسلامية",url:"الكتب-المدرسية/الصف السابع/g7-quran.pdf"}
+ ]},
  {id:"g8",name:"الصف الثامن",stage:"mid",books:[]},
  {id:"g9",name:"الصف التاسع",stage:"mid",books:[]},
  {id:"s1",name:"الأول الثانوي",stage:"sec",books:[
