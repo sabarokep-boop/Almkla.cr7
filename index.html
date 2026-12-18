@@ -107,6 +107,7 @@ h2{font-size:28px;margin:0 0 6px;color:var(--brand)}
 .empty{color:var(--mute);text-align:center;padding:24px 8px;border:2px dashed var(--line);border-radius:12px}
 .news{display:flex;gap:14px;align-items:flex-start}
 .date{background:var(--soft);color:var(--brand);border-radius:10px;padding:6px 12px;font-weight:700;text-align:center;min-width:64px;font-size:14px}
+.news .date b{display:block;font-size:16px;font-weight:800;line-height:1.25}
 .news .added{display:block;font-size:12px;color:var(--mute);margin-top:8px}
 table{width:100%;border-collapse:collapse;background:var(--card);border-radius:14px;overflow:hidden;border:1px solid var(--line)}
 th,td{padding:10px 12px;text-align:right;border-bottom:1px solid var(--line);font-size:15px}
@@ -240,6 +241,7 @@ tr.today td{background:var(--soft);font-weight:700;color:var(--brand)}
  .ico{font-size:22px}
  .news{gap:10px}
  .date{min-width:58px;padding:4px 8px;font-size:12px}
+ .news .date b{font-size:14px}
  .stage{font-size:17px;margin:16px 0 8px}
  .grades{grid-template-columns:repeat(2,1fr);gap:8px}
  .gbtn{padding:10px 6px;font-size:14px;border-radius:12px}
@@ -1087,7 +1089,26 @@ async function loadNews(){
     var added=esc(d.getDate()+" "+MONTHS()[d.getMonth()]);
     var el=document.createElement("div");
     el.className="card news"; el.setAttribute("data-db","1");
-    var box='<div class="date">'+added+'</div>';
+    var imp="";
+    try{
+      var txt=String((n.title||"")+" "+(n.body||"")).replace(/[\u0660-\u0669]/g,function(c){return String(c.charCodeAt(0)-1632)});
+      var mm=txt.match(/(?:\b20\d{2}\s*[-\/.]\s*)?(\d{1,2})\s*[-\/.]\s*(\d{1,2})\b/);
+      if(mm){
+        var a=+mm[1],b=+mm[2];
+        if(a>=1&&a<=12&&b>=1&&b<=31) imp=b+" "+MONTHS()[a-1];
+        else if(b>=1&&b<=12&&a>=1&&a<=31) imp=a+" "+MONTHS()[b-1];
+      }
+      if(!imp){
+        var kws=["امتحانات","اختبارات","نتائج","تسجيل","إجازة","اجازة","عطلة","دوام","اجتماع","تخرج","رحلة","مسابقة","معرض"];
+        for(var ki=0;ki<kws.length;ki++) if(txt.indexOf(kws[ki])>-1){ imp=kws[ki]; break; }
+      }
+      if(!imp){
+        var stop=["في","من","على","الى","إلى","عن","هذا","هذه","الذي","التي","مع","ثم","تم","سيتم","يتم","ال"];
+        var ws=String(n.title||"").replace(/[^\u0621-\u064Aa-zA-Z0-9\s]/g," ").split(/\s+/).filter(function(w){return w.length>2&&stop.indexOf(w)<0});
+        if(ws.length) imp=ws[0];
+      }
+    }catch(e){}
+    var box='<div class="date">'+(imp?'<b>'+esc(imp)+'</b>':added)+'</div>';
     el.innerHTML=box+'<div><h3>'+esc((isEn()&&n.title_en)?n.title_en:n.title)+'</h3><p>'+esc((isEn()&&n.body_en)?n.body_en:(n.body||""))+'</p><span class="added">'+(isEn()?'Added: ':'أُضيف الخبر: ')+added+'</span></div>';
     grid.insertBefore(el,grid.firstChild);
   });
