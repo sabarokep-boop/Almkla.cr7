@@ -694,13 +694,17 @@ var GRADES=[
    المفاتيح: "s1" للأول الثانوي، "s2|علمي" و"s2|أدبي" للثاني، "s3|علمي" و"s3|أدبي" للثالث */
 var SUMMARIES={"s1":[],"s2|علمي":[],"s2|أدبي":[],"s3|علمي":[],"s3|أدبي":[]};
 function sumLink(b){return b.url?'<a href="#" class="dlp" data-parts="'+esc(b.url)+'" data-name="'+esc(b.title+".pdf")+'" data-label="تحميل التلخيص">تحميل التلخيص</a>':'<span style="color:var(--mute);font-size:14px">سيُضاف قريبًا</span>'}
-var cur=GRADES[0].id, trk=null;
+var cur=GRADES[0].id, trk=null, sumMode=false;
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
 function render(){
   ["mid","sec"].forEach(function(st){
     var h="";
     GRADES.filter(function(g){return g.stage===st}).forEach(function(g){
-      h+='<button class="gbtn'+(g.id===cur?' on':'')+'" data-id="'+g.id+'">'+gName(g)+'<small>'+(g.tracks?(isEn()?'Science & arts':'علمي وأدبي'):(g.books.filter(function(b){return b.url||b.sems||b.parts}).length+(isEn()?' books':' كتب')))+'</small></button>';
+      var sel=g.id===cur, sub;
+      if(g.tracks) sub=(isEn()?'Science & arts':'علمي وأدبي');
+      else if(sel && g.stage==="sec") sub=sumMode?(isEn()?'Books':'كتب'):(isEn()?'Summaries':'ملخصات');
+      else sub=g.books.filter(function(b){return b.url||b.sems||b.parts}).length+(isEn()?' books':' كتب');
+      h+='<button class="gbtn'+(sel?' on':'')+'" data-id="'+g.id+'">'+gName(g)+'<small>'+sub+'</small></button>';
     });
     document.getElementById(st==="mid"?"g-mid":"g-sec").innerHTML=h;
   });
@@ -708,21 +712,24 @@ function render(){
   var tb=document.getElementById("tracks"), l=document.getElementById("plist"), list;
   if(g.tracks){
     tb.innerHTML='<div class="stage">'+(isEn()?'Choose track':'اختر المسار')+'</div><div class="grades">'+Object.keys(g.tracks).map(function(t){
-      return '<button class="gbtn'+(t===trk?' on':'')+'" data-t="'+t+'">'+tName(t)+'<small>'+g.tracks[t].length+(isEn()?' books':' كتب')+'</small></button>';
+      var sel=t===trk, sub=sel?(sumMode?(isEn()?'Books':'كتب'):(isEn()?'Summaries':'ملخصات')):g.tracks[t].length+(isEn()?' books':' كتب');
+      return '<button class="gbtn'+(sel?' on':'')+'" data-t="'+t+'">'+tName(t)+'<small>'+sub+'</small></button>';
     }).join("")+'</div>';
     tb.style.display="block";
     list=trk?g.tracks[trk]:null;
   }else{tb.style.display="none";list=g.books}
-  document.getElementById("ptitle").textContent=(isEn()?'Textbooks of ':'كتب ')+gName(g)+(g.tracks&&trk?" – "+tName(trk):"");
   var sp=document.getElementById("split"),sb=document.getElementById("sumbox");
-  sp.classList.remove("solo");
-  var showSum=g.stage==="sec"&&(!g.tracks||trk);
+  sp.classList.remove("two");sp.classList.add("solo");sb.innerHTML="";
+  var showSum=g.stage==="sec"&&(!g.tracks||trk)&&sumMode;
+  var titleEl=document.getElementById("ptitle");
   if(showSum){
     var sl=SUMMARIES[g.tracks?g.id+"|"+trk:g.id]||[];
-    sb.innerHTML='<h3><i>📝</i>'+(isEn()?'Summaries of ':'تلاخيص ')+esc(gName(g))+(g.tracks?' – '+esc(tName(trk)):'')+'</h3><p class="hint">'+(isEn()?'Summaries section: lesson and subject summaries.':'خانة التلاخيص: ملخصات الدروس والمواد.')+'</p>'+
-      (sl.length?'<div class="books">'+sl.map(function(b){return '<div class="book"><b>'+esc(b.title)+'</b><span>'+esc(b.subject||"")+'</span>'+sumLink(b)+'</div>'}).join("")+'</div>':'<div class="empty">'+(isEn()?'📝 Summaries will be added soon.':'📝 ستتم إضافة التلاخيص قريبًا')+'</div>');
+    titleEl.textContent=(isEn()?'Summaries of ':'ملخصات ')+gName(g)+(g.tracks&&trk?" – "+tName(trk):"");
+    l.innerHTML='<p class="sub" style="margin:0 0 10px">'+(isEn()?'Summaries section: lesson and subject summaries.':'خانة الملخصات: ملخصات الدروس والمواد.')+'</p>'+
+      (sl.length?'<div class="books">'+sl.map(function(b){return '<div class="book"><b>'+esc(b.title)+'</b><span>'+esc(b.subject||"")+'</span>'+sumLink(b)+'</div>'}).join("")+'</div>':'<div class="empty">'+(isEn()?'📝 Summaries will be added soon.':'📝 ستتم إضافة الملخصات قريبًا')+'</div>');
+    return;
   }
-  sp.classList.toggle("two",!!showSum);
+  titleEl.textContent=(isEn()?'Textbooks of ':'كتب ')+gName(g)+(g.tracks&&trk?" – "+tName(trk):"");
   if(list===null){l.innerHTML='<div class="empty">'+(isEn()?'👆 Choose a track (science or arts) to show textbooks.':'👆 اختر المسار (علمي أو أدبي) لتظهر الكتب')+'</div>';return}
   if(!list.length){l.innerHTML='<div class="empty">'+(isEn()?'📖 These textbooks will be added soon.':'📖 ستتم إضافة هذه الكتب قريبًا')+'</div>';return}
   l.innerHTML='<div class="books">'+list.map(function(b){
@@ -732,8 +739,15 @@ function render(){
 document.addEventListener("click",function(e){
   var b=e.target.closest("#books .gbtn");
   if(!b)return;
-  if(b.getAttribute("data-t")){trk=b.getAttribute("data-t")}
-  else{cur=b.getAttribute("data-id");trk=null}
+  var t=b.getAttribute("data-t");
+  if(t){
+    if(t===trk){sumMode=!sumMode}
+    else{trk=t;sumMode=false}
+  }else{
+    var id=b.getAttribute("data-id"), g=GRADES.filter(function(x){return x.id===id})[0];
+    if(id===cur && !g.tracks && g.stage==="sec"){sumMode=!sumMode}
+    else if(id!==cur || trk!==null){cur=id;trk=null;sumMode=false}
+  }
   render();
 });
 var WA="967777289691"; /* رقم واتساب المجمع بصيغة دولية بدون + ، مثال: 967771234567 */
@@ -744,7 +758,7 @@ if(WA)$("fab").href="https://wa.me/"+WA;
 document.addEventListener("click",function(e){var s=e.target.closest("[data-go]");if(s){
     var rt=document.documentElement,sc=document.scrollingElement||rt,a0=s.getBoundingClientRect().top;
     rt.style.scrollBehavior="auto";
-    cur=s.getAttribute("data-go");trk=null;$("q").value="";render();
+    cur=s.getAttribute("data-go");trk=null;sumMode=false;$("q").value="";render();
     var d=s.getBoundingClientRect().top-a0;if(d){sc.scrollTop+=d}
     lastY=sc.scrollTop;
     document.querySelectorAll("#books .grades,#books .panel,#tracks").forEach(function(x){x.classList.remove("blurin");void x.offsetWidth;x.classList.add("blurin")});
@@ -766,6 +780,7 @@ function bookCount(g){return g.tracks?Object.keys(g.tracks).reduce(function(n,t)
 var NUMW={"1":"اول","2":"ثاني","3":"ثالث","7":"سابع","8":"ثامن","9":"تاسع"};
 $("q").addEventListener("input",function(){
   var toks=nz(String(this.value||"").slice(0,80)).split(" ").filter(Boolean).map(function(t){t=t.length>3&&t.indexOf("ال")===0?t.slice(2):t;t=NUMW[t]||t;return t.replace(/^(اول|ثاني|ثالث|سابع|ثامن|تاسع)[يه]$/,"$1")}).filter(function(t){return STOP.indexOf(t)<0});
+  sumMode=false;
   if(!toks.length){render();return}
   var res=allBooks().filter(function(x){return toks.every(function(t){return x.idx.indexOf(t)>-1})}),l=$("plist");
   $("split").classList.add("solo");$("split").classList.remove("two");
