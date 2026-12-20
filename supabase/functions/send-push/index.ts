@@ -23,6 +23,9 @@ const corsHeaders = {
   'Access-Control-Allow-Origin': 'https://sabarokep-boop.github.io',
   'Access-Control-Allow-Headers': 'authorization, apikey, content-type',
   'Access-Control-Allow-Methods': 'POST, OPTIONS',
+  'Vary': 'Origin',
+  'X-Content-Type-Options': 'nosniff',
+  'Cache-Control': 'no-store',
 };
 
 function json(body: unknown, status = 200) {

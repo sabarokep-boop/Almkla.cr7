@@ -7,9 +7,9 @@ create table if not exists public.admins (
 insert into public.admins (email) values ('sabarokep@gmail.com')
 on conflict (email) do nothing;
 
+-- admins is private: RLS and grants are managed by supabase/security_hardening.sql.
 alter table public.admins enable row level security;
-drop policy if exists "admins readable" on public.admins;
-create policy "admins readable" on public.admins for select to anon, authenticated using (true);
+revoke all on table public.admins from anon, authenticated;
 
 -- Replies to public reviews.
 create table if not exists public.review_replies (

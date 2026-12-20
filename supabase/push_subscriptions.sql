@@ -17,7 +17,12 @@ alter table public.push_subscriptions enable row level security;
 -- Anyone may subscribe (insert only). No anon select, update or delete.
 drop policy if exists "anon insert push_subscriptions" on public.push_subscriptions;
 create policy "anon insert push_subscriptions"
-  on public.push_subscriptions for insert to anon with check (true);
+  on public.push_subscriptions for insert to anon with check (
+    char_length(coalesce(endpoint, '')) between 10 and 1000
+    and char_length(coalesce(p256dh, '')) between 10 and 200
+    and char_length(coalesce(auth, '')) between 4 and 100
+    and char_length(coalesce(user_agent, '')) <= 300
+  );
 
 drop policy if exists "anon update push_subscriptions" on public.push_subscriptions;
 drop policy if exists "anon delete push_subscriptions" on public.push_subscriptions;

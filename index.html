@@ -843,7 +843,7 @@ $("fs").onclick=function(){
   var n=$("fn").value.trim(),p=$("fp").value.trim(),g=$("fg").value,m=$("fm");
   if(!n||!p||!g){m.textContent="فضلًا أكمل الحقول الثلاثة.";return}
   if(p.length<8){m.textContent="فضلًا اكتب رقم ولي الأمر كاملًا.";return}
-  if(WA){m.textContent="";window.open("https://wa.me/"+WA+"?text="+encodeURIComponent("طلب تسجيل\nالاسم: "+n+"\nالصف: "+g+"\nالهاتف: "+p),"_blank")}
+  if(WA){m.textContent="";window.open("https://wa.me/"+WA+"?text="+encodeURIComponent("طلب تسجيل\nالاسم: "+n+"\nالصف: "+g+"\nالهاتف: "+p),"_blank","noopener")}
   else m.textContent="تم تجهيز النموذج، ويبدأ الإرسال بعد إضافة رقم واتساب المجمع.";
 };
 try{
@@ -1008,7 +1008,7 @@ window.addEventListener("pageshow",function(e){if(e.persisted)setTimeout(functio
     var d={title:"مجمع سبأ روكب للبنين",text:"الكتب المدرسية والأخبار والاختبارات في مجمع سبأ روكب للبنين",url:url};
     try{ if(navigator.share){ await navigator.share(d); return } }catch(e){ if(e&&e.name==="AbortError") return }
     try{ await navigator.clipboard.writeText(url); toast("تم نسخ رابط الموقع ✅") }
-    catch(e){ window.open("https://wa.me/?text="+encodeURIComponent(d.text+" "+url),"_blank") }
+    catch(e){ window.open("https://wa.me/?text="+encodeURIComponent(d.text+" "+url),"_blank","noopener") }
   });
 })();
 var lastY=0;
@@ -1215,7 +1215,7 @@ function rvBad(s){
   for(var k=0;k<RV_PH.length;k++){if(line.indexOf(" "+RV_PH[k]+" ")>-1)return true}
   return false;
 }
-function rvStars(v){return '<span class="stars" style="--w:'+Math.max(0,Math.min(100,v/RV_N*100)).toFixed(1)+'%" role="img" aria-label="'+(+v).toFixed(1)+' من '+RV_N+'">★★★★★★<i>★★★★★★</i></span>'}
+function rvStars(v){v=+v||0;return '<span class="stars" style="--w:'+Math.max(0,Math.min(100,v/RV_N*100)).toFixed(1)+'%" role="img" aria-label="'+(+v).toFixed(1)+' من '+RV_N+'">★★★★★★<i>★★★★★★</i></span>'}
 function rvDate(iso){var d=new Date(iso);return isNaN(d)?"":d.getDate()+" "+MONTHS()[d.getMonth()]+" "+d.getFullYear()}
 function rvMsg(t,k){var m=document.getElementById("rv-msg");if(m){m.textContent=t;m.className="rvw-msg"+(k?" "+k:"")}}
 window.RV_ADMIN=false;
@@ -1414,7 +1414,7 @@ function examSection(){
   var name=g.name+(g.tracks?' – '+xT:'');
   return h+'<div class="adm-folder"><div class="adm-h" style="margin-top:0">📂 '+esc(name)+'</div>'+
     '<input id="adm-ed" type="date">'+
-    '<input id="adm-es" placeholder="اسم المادة">'+
+    '<input id="adm-es" maxlength="100" placeholder="اسم المادة">'+
     '<button class="p" id="adm-addexam">➕ إضافة اختبار إلى هذا المجلد</button>'+
     '<div style="margin-top:8px"><select id="adm-copysrc" style="padding:6px 8px;border-radius:8px;border:1px solid #ccc"></select>'+
     '<button class="p" id="adm-copyexam" style="margin-right:6px">📋 نسخ اختبارات من مجلد</button></div>'+
@@ -1447,8 +1447,8 @@ function panelHTML(){
   var news=admData.news.map(function(n){return '<div class="adm-item"><span>'+esc(n.title)+'</span><button class="d" data-delnews="'+esc(n.id)+'">حذف</button></div>'}).join("")||'<div class="adm-msg">لا توجد أخبار</div>';
   return '<div class="adm-top"><h3 style="margin:0;color:#f0c35a">لوحة التعديل</h3><button type="button" class="adm-arrow" id="adm-arrow" aria-label="إخفاء لوحة التعديل" title="إخفاء اللوحة"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg><span class="ring"></span></button></div><div class="adm-body" id="adm-body">'+
   '<div class="adm-h">إضافة خبر</div>'+
-  '<input id="adm-nt" placeholder="عنوان الخبر (عربي)">'+
-  '<textarea id="adm-nb" rows="3" placeholder="نص الخبر (عربي)"></textarea>'+
+  '<input id="adm-nt" maxlength="200" placeholder="عنوان الخبر (عربي)">'+
+  '<textarea id="adm-nb" maxlength="5000" rows="3" placeholder="نص الخبر (عربي)"></textarea>'+
   '<button class="p" id="adm-addnews">نشر الخبر</button>'+
   '<div class="adm-h">الأخبار المنشورة</div>'+news+
   '<div id="adm-rvsec">'+revSection()+'</div>'+
@@ -1517,7 +1517,7 @@ box.addEventListener("click",async function(e){
   if(t.id==="adm-login"){
     var em=document.getElementById("adm-em").value.trim(), pw=document.getElementById("adm-pw").value;
     var r=await sb.auth.signInWithPassword({email:em,password:pw});
-    if(r.error){ msg("البيانات غير صحيحة"); return; }
+    if(r.error){ var le=String(r.error.message||""); msg(/lock|قفل|attempts|محاولات/i.test(le)?"تم قفل الدخول بعد 5 محاولات فاشلة. حاول بعد 15 دقيقة.":"البيانات غير صحيحة"); return; }
     var ss=await sb.auth.getSession(); var ses=ss&&ss.data&&ss.data.session;
     if(!ses||!isAdminUser(ses)){ try{await sb.auth.signOut()}catch(e){} window.RV_ADMIN=false; rvRender(); msg("هذا الحساب ليس حساب المدير"); return; }
     await refreshAdmin(); rvCheckAdmin(); showModal(panelHTML()); return;
