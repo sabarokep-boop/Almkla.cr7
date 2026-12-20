@@ -731,7 +731,7 @@ var GRADES=[
    المفاتيح: "s1" للأول الثانوي، "s2|علمي" و"s2|أدبي" للثاني، "s3|علمي" و"s3|أدبي" للثالث */
 var SUMMARIES={"s1":[],"s2|علمي":[],"s2|أدبي":[],"s3|علمي":[],"s3|أدبي":[]};
 function sumLink(b){return b.url?'<a href="#" class="dlp" data-parts="'+esc(b.url)+'" data-name="'+esc(b.title+".pdf")+'" data-label="تحميل التلخيص">تحميل التلخيص</a>':'<span style="color:var(--mute);font-size:14px">سيُضاف قريبًا</span>'}
-var cur=GRADES[0].id, trk=null, sumMode=false;
+var cur=null, trk=null, sumMode=false;
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
 function render(){
   ["mid","sec"].forEach(function(st){
@@ -748,6 +748,14 @@ function render(){
   });
   var g=GRADES.filter(function(x){return x.id===cur})[0];
   var tb=document.getElementById("tracks"), l=document.getElementById("plist"), list;
+  if(!g){
+    tb.style.display="none";tb.innerHTML="";
+    var sp0=document.getElementById("split"),sb0=document.getElementById("sumbox");
+    sp0.classList.remove("two");sp0.classList.add("solo");sb0.innerHTML="";
+    document.getElementById("ptitle").textContent=isEn()?"Textbooks":"الكتب المدرسية";
+    l.innerHTML='<div class="empty">'+(isEn()?'👆 Choose a grade first to show its textbooks.':'👆 اختر الصف أولًا لتظهر كتبه')+'</div>';
+    return;
+  }
   if(g.tracks){
     tb.innerHTML='<div class="stage">'+(isEn()?'Choose track':'اختر المسار')+'</div><div class="grades">'+Object.keys(g.tracks).map(function(t){
       var on=t===trk;
