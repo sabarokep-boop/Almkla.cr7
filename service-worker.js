@@ -1,9 +1,12 @@
-const CACHE = 'saba-rokb-v4';
+const CACHE = 'saba-rokb-v5';
 const PRECACHE = [
   './',
   './index.html',
   './manifest.json',
   './صور-الموقع/favicon-96.png',
+  './صور-الموقع/favicon-192.png',
+  './صور-الموقع/apple-touch-icon.png',
+  './صور-الموقع/maskable-512.png',
   './برمجة-الموقع/حركة-الموقع.js'
 ];
 
