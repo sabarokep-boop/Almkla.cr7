@@ -193,11 +193,6 @@
     bar.style.transform = "scaleX(" + p.toFixed(4) + ")";
     document.body.classList.toggle("sfx-scrolled", y > 10);
 
-    /* بارالاكس خفيف لخلفية الواجهة */
-    if (hero && !reduce && fine) {
-      var off = Math.min(y, 900) * 0.06;
-      hero.style.backgroundPosition = "center " + (70 + off) + "%";
-    }
     spy();
   }
 
@@ -215,7 +210,7 @@
      ========================================================= */
   if (fine && !reduce) {
     $$(".card").forEach(function (card) {
-      if (card.dataset.sfxGlow) return;
+      if (card.dataset.sfxGlow || card.classList.contains("news")) return;
       card.dataset.sfxGlow = "1";
       card.classList.add("sfx-card");
       var g = document.createElement("span");
@@ -490,7 +485,7 @@
     }
   }
 
-  ["#g-mid", "#g-sec", "#tracks", "#plist", "#ex-g", "#ex-list", "#path", "#rv-list", "#news .grid"].forEach(function (sel) {
+  ["#g-mid", "#g-sec", "#tracks", "#ex-g", "#ex-list", "#path", "#rv-list"].forEach(function (sel) {
     var host = $(sel);
     if (!host) return;
     animateNew(host);

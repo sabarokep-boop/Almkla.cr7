@@ -115,11 +115,10 @@ h2{font-size:28px;margin:0 0 6px;color:var(--brand)}
 @media (min-width:700px){.news.news-wide{grid-column:span 2}}
 .news-body{display:flex;gap:16px;align-items:flex-start}
 .news-pic{position:relative;width:100%;aspect-ratio:16/9;border-radius:16px;overflow:hidden;background:var(--soft);border:1px solid var(--line);cursor:zoom-in}
-.news-pic img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .25s}
-@media (hover:hover){.news-pic:hover img{transform:scale(1.03)}}
+.news-pic img{width:100%;height:100%;object-fit:cover;display:block}
 html.img-open,html.img-open body{overflow:hidden}
-.img-ov{position:fixed;inset:0;z-index:400;background:rgba(6,12,26,.9);display:none;align-items:center;justify-content:center;padding:18px;cursor:zoom-out}
-.img-ov.on{display:flex}
+.img-ov{position:fixed;inset:0;z-index:400;background:rgba(6,12,26,.9);display:flex;align-items:center;justify-content:center;padding:18px;cursor:zoom-out;opacity:0;visibility:hidden;transition:opacity .22s ease,visibility .22s ease}
+.img-ov.on{opacity:1;visibility:visible}
 .img-ov img{max-width:100%;max-height:100%;border-radius:12px;box-shadow:0 20px 60px rgba(0,0,0,.6);background:#fff}
 .img-ov button{position:absolute;top:14px;right:14px;width:42px;height:42px;border-radius:50%;border:0;background:#fff;color:#14213d;font-size:26px;line-height:1;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.3)}
 .date{background:var(--soft);color:var(--brand);border-radius:10px;padding:6px 12px;font-weight:700;text-align:center;min-width:64px;font-size:14px}
@@ -206,8 +205,8 @@ header.sc{box-shadow:0 6px 20px rgba(0,0,0,.14)}
 .rip{position:absolute;border-radius:50%;background:currentColor;opacity:.28;transform:scale(0);animation:rip .65s ease-out;pointer-events:none}
 .rv.rv2{transform:translateX(-26px) scale(.97)}
 .rv.in{opacity:1;transform:none}
-@media (hover:hover){.card.rv.in:hover,.stat.rv.in:hover,.step.rv.in:hover{transform:translateY(-5px);box-shadow:0 14px 28px rgba(20,33,61,.14)}}
-.book{animation:pop .45s backwards;transition:transform .2s,box-shadow .2s}
+@media (hover:hover){.card.rv.in:not(.news):hover,.stat.rv.in:hover,.step.rv.in:hover{transform:translateY(-5px);box-shadow:0 14px 28px rgba(20,33,61,.14)}}
+.book{transition:transform .2s,box-shadow .2s}
 @media (hover:hover){.book:hover{transform:translateY(-3px);box-shadow:0 10px 22px rgba(20,33,61,.12)}}
 .empty{animation:pop .4s backwards}
 #ex-t .gbtn{animation:pop .35s backwards}
@@ -310,7 +309,7 @@ html,body{overflow-x:clip}
 .about-text{margin:0 0 20px;line-height:1.9;font-size:17px}
 .about-text p{margin:0 0 10px}
 .dlp{position:relative;overflow:hidden;transition:background-color .3s}
-button,a,.gbtn,.step{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+button,a,.gbtn,.step,.news,.news-pic{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 #ex-g .stage:first-child{margin-top:8px}
 #ex-g .gbtn,#ex-t .gbtn{min-height:76px;height:76px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;line-height:1.3;overflow:hidden}
 #ex-g .gbtn small,#ex-t .gbtn small{white-space:nowrap}
@@ -838,7 +837,6 @@ document.addEventListener("click",function(e){var s=e.target.closest("[data-go]"
     cur=s.getAttribute("data-go");trk=null;sumMode=false;$("q").value="";render();
     var d=s.getBoundingClientRect().top-a0;if(d){sc.scrollTop+=d}
     lastY=sc.scrollTop;
-    document.querySelectorAll("#books .grades,#books .panel,#tracks").forEach(function(x){x.classList.remove("blurin");void x.offsetWidth;x.classList.add("blurin")});
     smoothTo($("books"))}});
 /* ===== بحث ذكي: يفهم الصف والمادة والمسار بأي ترتيب وبدون كتابة الاسم كامل ===== */
 function nz(t){return String(t).toLowerCase().replace(/[\u064B-\u065F\u0670\u0640]/g,"").replace(/[أإآٱ]/g,"ا").replace(/ى/g,"ي").replace(/ة/g,"ه").replace(/ؤ/g,"و").replace(/ئ/g,"ي").replace(/[٠-٩]/g,function(d){return d.charCodeAt(0)-1632}).replace(/[^\p{L}\p{N}]+/gu," ").trim()}
@@ -895,7 +893,7 @@ document.querySelectorAll(".rv").forEach(function(el){
 });
 document.addEventListener("pointerdown",function(e){
   var t=e.target.closest(".btn,.cta,.gbtn,.quick a,.stat,.card,.book");
-  if(!t)return;
+  if(!t||t.closest(".news"))return;
   var r=t.getBoundingClientRect(),d=Math.max(r.width,r.height),s=document.createElement("span");
   s.className="rip";
   s.style.cssText="width:"+d+"px;height:"+d+"px;left:"+(e.clientX-r.left-d/2)+"px;top:"+(e.clientY-r.top-d/2)+"px";
@@ -904,7 +902,7 @@ document.addEventListener("pointerdown",function(e){
 var liftedEl=null;
 document.addEventListener("pointerdown",function(e){
   var t=e.target; if(!t.closest||t.closest("input,select,textarea,label,.form,.rvw-form")) return;
-  var el=t.closest(".stat,.card,.step"); if(!el) return;
+  var el=t.closest(".stat,.card,.step"); if(!el||el.closest(".news")) return;
   if(liftedEl&&liftedEl!==el){
     var old=liftedEl; old.classList.remove("lifted","again"); old.classList.add("dropping");
     setTimeout(function(){old.classList.remove("dropping")},320);
