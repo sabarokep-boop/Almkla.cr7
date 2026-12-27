@@ -108,9 +108,13 @@ h2{font-size:28px;margin:0 0 6px;color:var(--brand)}
 .book span{color:var(--mute);font-size:13px}
 .book a{margin-top:auto;color:var(--brand);font-weight:700;text-decoration:none;font-size:14px}
 .empty{color:var(--mute);text-align:center;padding:24px 8px;border:2px dashed var(--line);border-radius:12px}
-.news{display:flex;flex-direction:column;gap:14px;align-items:stretch}
-.news-body{display:flex;gap:14px;align-items:flex-start}
-.news-pic{position:relative;width:100%;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:var(--soft);border:1px solid var(--line);cursor:zoom-in}
+#news .grid{grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px;align-items:start}
+.news{display:flex;flex-direction:column;gap:14px;align-items:stretch;padding:22px;border-radius:22px}
+.card.news h3{font-size:20px;line-height:1.5}
+.card.news p{font-size:16px;line-height:1.85}
+@media (min-width:700px){.news.news-wide{grid-column:span 2}}
+.news-body{display:flex;gap:16px;align-items:flex-start}
+.news-pic{position:relative;width:100%;aspect-ratio:16/9;border-radius:16px;overflow:hidden;background:var(--soft);border:1px solid var(--line);cursor:zoom-in}
 .news-pic img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .25s}
 @media (hover:hover){.news-pic:hover img{transform:scale(1.03)}}
 html.img-open,html.img-open body{overflow:hidden}
@@ -251,8 +255,10 @@ tr.today td{background:var(--soft);font-weight:700;color:var(--brand)}
  .card h3{font-size:15px}
  .card p{font-size:13px;line-height:1.6}
  .ico{font-size:22px}
- .news{gap:10px}
- .news-body{gap:10px}
+ .news{gap:12px;padding:16px;border-radius:18px}
+ .card.news h3{font-size:18px}
+ .card.news p{font-size:15px}
+ .news-body{gap:12px}
  .news-pic{border-radius:12px}
  .date{min-width:58px;padding:4px 8px;font-size:12px}
  .news .date b{font-size:14px}
@@ -1196,8 +1202,10 @@ async function loadNews(){
     }catch(e){}
     var box='<div class="date">'+(imp?'<b>'+esc(imp)+'</b>':added)+'</div>';
     var newsTitle=(isEn()&&n.title_en)?n.title_en:n.title;
-    var txtH='<div><h3>'+esc(newsTitle)+'</h3><p>'+esc((isEn()&&n.body_en)?n.body_en:(n.body||""))+'</p><span class="added">'+(isEn()?'Added: ':'أُضيف الخبر: ')+added+'</span></div>';
+    var newsBody=(isEn()&&n.body_en)?n.body_en:(n.body||"");
+    var txtH='<div><h3>'+esc(newsTitle)+'</h3><p>'+esc(newsBody)+'</p><span class="added">'+(isEn()?'Added: ':'أُضيف الخبر: ')+added+'</span></div>';
     var pic=(n.image_url&&/^https:\/\//i.test(String(n.image_url)))?'<div class="news-pic" role="button" tabindex="0" aria-label="تكبير صورة الخبر"><img src="'+esc(n.image_url)+'" alt="'+esc(newsTitle)+'" loading="lazy" decoding="async"></div>':'';
+    if(pic||String(newsBody).length>180||String(newsTitle||"").length>50) el.classList.add("news-wide");
     el.innerHTML=pic+'<div class="news-body">'+box+txtH+'</div>';
     grid.insertBefore(el,grid.firstChild);
   });
