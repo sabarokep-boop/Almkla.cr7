@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src 'self' data: blob:; connect-src 'self' https://mmzfyatemnehbanaxagc.supabase.co; form-action 'self'; base-uri 'self'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src 'self' data: blob: https://mmzfyatemnehbanaxagc.supabase.co; connect-src 'self' https://mmzfyatemnehbanaxagc.supabase.co; form-action 'self'; base-uri 'self'; object-src 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#1d3f9e" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0b1426" media="(prefers-color-scheme: dark)">
@@ -108,7 +108,10 @@ h2{font-size:28px;margin:0 0 6px;color:var(--brand)}
 .book span{color:var(--mute);font-size:13px}
 .book a{margin-top:auto;color:var(--brand);font-weight:700;text-decoration:none;font-size:14px}
 .empty{color:var(--mute);text-align:center;padding:24px 8px;border:2px dashed var(--line);border-radius:12px}
-.news{display:flex;gap:14px;align-items:flex-start}
+.news{display:flex;flex-direction:column;gap:14px;align-items:stretch}
+.news-body{display:flex;gap:14px;align-items:flex-start}
+.news-pic{position:relative;width:100%;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:var(--soft);border:1px solid var(--line)}
+.news-pic img{width:100%;height:100%;object-fit:cover;display:block}
 .date{background:var(--soft);color:var(--brand);border-radius:10px;padding:6px 12px;font-weight:700;text-align:center;min-width:64px;font-size:14px}
 .news .date b{display:block;font-size:16px;font-weight:800;line-height:1.25}
 .news .added{display:block;font-size:12px;color:var(--mute);margin-top:8px}
@@ -243,6 +246,8 @@ tr.today td{background:var(--soft);font-weight:700;color:var(--brand)}
  .card p{font-size:13px;line-height:1.6}
  .ico{font-size:22px}
  .news{gap:10px}
+ .news-body{gap:10px}
+ .news-pic{border-radius:12px}
  .date{min-width:58px;padding:4px 8px;font-size:12px}
  .news .date b{font-size:14px}
  .stage{font-size:17px;margin:16px 0 8px}
@@ -317,6 +322,10 @@ html.warm .rv{opacity:1!important;transform:none!important;transition:none!impor
   .adm-box button.d{background:#8a2430;color:#fff;padding:5px 9px;font-size:12px}
   .adm-item{display:flex;justify-content:space-between;align-items:center;gap:8px;border-bottom:1px solid #223;padding:7px 0;font-size:14px}
   .adm-msg{font-size:13px;color:#ffb3b3;min-height:18px}
+  .adm-lbl{display:block;font-size:13px;color:#9fb0cc;margin-top:6px}
+  .adm-prev{display:none;width:100%;aspect-ratio:16/9;border-radius:10px;overflow:hidden;border:1px solid #2d4468;background:#0b1426;margin:0 0 10px}
+  .adm-prev.on{display:block}
+  .adm-prev img{width:100%;height:100%;object-fit:cover;display:block}
   .adm-h{margin:14px 0 6px;color:#f0c35a;font-weight:700}
   .adm-folders{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:6px 0 8px}
   .adm-folders.g2{grid-template-columns:repeat(2,1fr)}
@@ -1174,7 +1183,10 @@ async function loadNews(){
       }
     }catch(e){}
     var box='<div class="date">'+(imp?'<b>'+esc(imp)+'</b>':added)+'</div>';
-    el.innerHTML=box+'<div><h3>'+esc((isEn()&&n.title_en)?n.title_en:n.title)+'</h3><p>'+esc((isEn()&&n.body_en)?n.body_en:(n.body||""))+'</p><span class="added">'+(isEn()?'Added: ':'أُضيف الخبر: ')+added+'</span></div>';
+    var newsTitle=(isEn()&&n.title_en)?n.title_en:n.title;
+    var txtH='<div><h3>'+esc(newsTitle)+'</h3><p>'+esc((isEn()&&n.body_en)?n.body_en:(n.body||""))+'</p><span class="added">'+(isEn()?'Added: ':'أُضيف الخبر: ')+added+'</span></div>';
+    var pic=(n.image_url&&/^https:\/\//i.test(String(n.image_url)))?'<div class="news-pic"><img src="'+esc(n.image_url)+'" alt="'+esc(newsTitle)+'" loading="lazy" decoding="async"></div>':'';
+    el.innerHTML=pic+'<div class="news-body">'+box+txtH+'</div>';
     grid.insertBefore(el,grid.firstChild);
   });
 }
@@ -1355,6 +1367,7 @@ loadNews(); loadExams(); loadReviews(); rvCheckAdmin();
 /* ---------- admin: login and editing ---------- */
 var ov=document.getElementById("adm-ov"), box=document.getElementById("adm-box");
 var admData={news:[],exams:[],reviews:[]};
+var admPendingImg=null,admPrevUrl=null;
 async function refreshAdmin(){
   var n=await sb.from("news").select("*").order("created_at",{ascending:false});
   var e=await sb.from("exams").select("*").order("exam_date",{ascending:true});
@@ -1457,6 +1470,9 @@ function panelHTML(){
   '<div class="adm-h">إضافة خبر</div>'+
   '<input id="adm-nt" maxlength="200" placeholder="عنوان الخبر (عربي)">'+
   '<textarea id="adm-nb" maxlength="5000" rows="3" placeholder="نص الخبر (عربي)"></textarea>'+
+  '<label class="adm-lbl" for="adm-ni">صورة الخبر (اختياري)</label>'+
+  '<input id="adm-ni" type="file" accept="image/jpeg,image/png,image/webp,image/gif">'+
+  '<div class="adm-prev" id="adm-prev"></div>'+
   '<button class="p" id="adm-addnews">نشر الخبر</button>'+
   '<div class="adm-h">الأخبار المنشورة</div>'+news+
   '<div id="adm-rvsec">'+revSection()+'</div>'+
@@ -1502,6 +1518,18 @@ async function refreshAll(){ await loadNews(); await loadExams(); await refreshA
 
 document.getElementById("adm-open").addEventListener("click",function(){admPing();openAdmin()});
 box.addEventListener("change",async function(e){
+  if(e.target&&e.target.id==="adm-ni"){
+    var fi=e.target, f=fi.files&&fi.files[0], prev=document.getElementById("adm-prev");
+    if(admPrevUrl){ try{URL.revokeObjectURL(admPrevUrl)}catch(err){} admPrevUrl=null; }
+    admPendingImg=null;
+    if(prev){ prev.innerHTML=""; prev.classList.remove("on"); }
+    if(!f){ msg(""); return; }
+    if(!/^image\//.test(f.type||"")){ msg("اختر صورة صحيحة"); fi.value=""; return; }
+    if(f.size>5*1024*1024){ msg("حجم الصورة أكبر من 5 ميجابايت"); fi.value=""; return; }
+    admPendingImg=f; msg("");
+    if(prev){ var im=document.createElement("img"); try{ admPrevUrl=URL.createObjectURL(f); im.src=admPrevUrl; }catch(err){} im.alt="معاينة صورة الخبر"; prev.appendChild(im); prev.classList.add("on"); }
+    return;
+  }
   if(!e.target||e.target.id!=="adm-geType") return;
   var et=e.target.value;
   await sb.from("exams").delete().eq("grade","__badge__");
@@ -1534,12 +1562,30 @@ box.addEventListener("click",async function(e){
   if(t.id==="adm-addnews"){
     var title=document.getElementById("adm-nt").value.trim(), body=document.getElementById("adm-nb").value.trim();
     if(!title){ msg("اكتب عنوان الخبر"); return; }
-    var r1=await sb.from("news").insert({title:title,body:body});
-    if(r1.error){ console.error('news insert failed', r1.error); msg("تعذر النشر: "+r1.error.message); return; }
+    t.disabled=true;
+    var imageUrl=null;
+    var f=admPendingImg;
+    if(!f){ var fi=document.getElementById("adm-ni"); f=fi&&fi.files&&fi.files[0]; }
+    if(f){
+      if(!/^image\//.test(f.type||"")){ msg("اختر صورة صحيحة"); t.disabled=false; return; }
+      if(f.size>5*1024*1024){ msg("حجم الصورة أكبر من 5 ميجابايت"); t.disabled=false; return; }
+      var ext=String(f.name||"").split(".").pop().toLowerCase().replace(/[^a-z0-9]/g,"");
+      if(["jpg","jpeg","png","webp","gif"].indexOf(ext)<0) ext=(f.type==="image/png"?"png":f.type==="image/webp"?"webp":f.type==="image/gif"?"gif":"jpg");
+      var path="news-"+Date.now()+"-"+Math.random().toString(36).slice(2,8)+"."+ext;
+      var up=await sb.storage.from("news").upload(path,f,{contentType:f.type||"image/jpeg",cacheControl:"31536000",upsert:false});
+      if(up.error){ console.error('news image upload failed', up.error); msg("تعذر رفع الصورة: "+((/bucket|not found|policy|row-level/i.test(up.error.message||""))?"تأكد من تشغيل ملف supabase/news_images.sql في Supabase":(up.error.message||"حاول مرة أخرى"))); t.disabled=false; return; }
+      imageUrl=sb.storage.from("news").getPublicUrl(path).data.publicUrl;
+    }
+    var payload={title:title,body:body};
+    if(imageUrl) payload.image_url=imageUrl;
+    var r1=await sb.from("news").insert(payload);
+    if(r1.error){ console.error('news insert failed', r1.error); msg("تعذر النشر: "+(/image_url|schema cache/i.test((r1.error.message||"")+" "+(r1.error.code||""))?"تأكد من تشغيل ملف supabase/news_images.sql في Supabase":r1.error.message)); t.disabled=false; return; }
     // trigger push notification (edge function; safe if not deployed)
     try { await sb.functions.invoke('send-push', { body: { title: title, body: body || '', url: 'https://sabarokep-boop.github.io/Almkla.cr7/#news' } }); } catch (e) {}
     await loadNews();
     await refreshAll();
+    if(admPrevUrl){ try{URL.revokeObjectURL(admPrevUrl)}catch(e){} admPrevUrl=null; }
+    admPendingImg=null;
     msg("تم نشر الخبر ✅");
     return;
   }
@@ -1610,7 +1656,12 @@ box.addEventListener("click",async function(e){
   }
   if(t.dataset && t.dataset.delnews){
     if(!confirm("حذف هذا الخبر؟")) return;
+    var nrow=(admData.news||[]).filter(function(x){return String(x.id)===String(t.dataset.delnews)})[0];
     await sb.from("news").delete().eq("id",t.dataset.delnews);
+    if(nrow&&nrow.image_url){
+      var npath=String(nrow.image_url).split("/storage/v1/object/public/news/")[1];
+      if(npath){ try{ await sb.storage.from("news").remove([decodeURIComponent(npath)]); }catch(e){} }
+    }
     await refreshAll(); return;
   }
   if(t.dataset && t.dataset.delrev){
