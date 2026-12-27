@@ -1,4 +1,4 @@
-const CACHE = 'saba-rokb-v6';
+const CACHE = 'saba-rokb-v7';
 const PRECACHE = [
   './',
   './index.html',
@@ -7,7 +7,8 @@ const PRECACHE = [
   './صور-الموقع/favicon-192.png',
   './صور-الموقع/apple-touch-icon.png',
   './صور-الموقع/maskable-512.png',
-  './برمجة-الموقع/حركة-الموقع.js'
+  './برمجة-الموقع/حركة-الموقع.js',
+  './برمجة-الموقع/supabase.min.js'
 ];
 
 self.addEventListener('install', function (e) {
