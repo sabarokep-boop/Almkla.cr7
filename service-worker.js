@@ -1,4 +1,4 @@
-const CACHE = 'saba-rokb-v5';
+const CACHE = 'saba-rokb-v6';
 const PRECACHE = [
   './',
   './index.html',
